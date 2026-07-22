@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matching &middot; Signs &middot; Conversations</title>
+<style>
+  :root{
+    --ink:#1f3140; --paper:#fdfcf5; --card:#ffffff; --line:#e3ebe6;
+    --mint:#14a08a; --coral:#ff6b57; --sun:#ffc233; --sky:#3f8fd6; --muted:#7d8f96;
+    --ok:#149c5b; --ok-bg:#dff6e8; --bad:#d94141; --bad-bg:#fde5e3;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Avenir Next","Optima","Segoe UI",Verdana,sans-serif;
+    background:
+      radial-gradient(circle at 10% 6%, #cdf3ea 0 20%, transparent 55%),
+      radial-gradient(circle at 92% 10%, #ffe4b8 0 20%, transparent 55%),
+      radial-gradient(circle at 84% 94%, #ffd8d1 0 22%, transparent 58%),
+      var(--paper);
+    background-attachment:fixed;
+    color:var(--ink);min-height:100vh;padding:26px 16px 70px;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:900px;margin:0 auto}
+
+  header.top{
+    background:linear-gradient(120deg,var(--mint),#3fbfa4 55%,var(--sky));
+    color:#fff;border-radius:22px;padding:20px 24px;
+    box-shadow:0 16px 32px rgba(20,160,138,.30);position:relative;overflow:hidden;
+  }
+  header.top::after{content:"\1F5E3";position:absolute;right:16px;top:-8px;font-size:88px;opacity:.20}
+  header.top p{margin:0;font-family:"Futura","Avenir Next Condensed",sans-serif;
+    font-size:11px;letter-spacing:5px;text-transform:uppercase}
+  header.top h1{font-family:"Futura","Avenir Next Condensed","Avenir Next",sans-serif;
+    margin:4px 0;font-size:31px}
+  header.top small{font-size:12.5px;opacity:.92}
+
+  .tabs{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0 6px}
+  .tab{font-family:inherit;font-size:13.5px;font-weight:bold;cursor:pointer;
+    background:#fff;color:var(--muted);border:2px solid var(--line);
+    border-radius:999px;padding:10px 18px;transition:.16s}
+  .tab:hover{color:var(--ink);border-color:var(--a)}
+  .tab.active{background:var(--a);border-color:var(--a);color:#fff;
+    box-shadow:0 6px 14px rgba(0,0,0,.14)}
+
+  .pane{display:none}
+  .pane.active{display:block;animation:fade .3s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .set{background:var(--card);border:1px solid var(--line);border-radius:20px;
+    padding:20px 22px;margin-top:16px;box-shadow:0 8px 20px rgba(60,90,80,.09)}
+  .set h3{font-family:"Futura","Avenir Next Condensed","Avenir Next",sans-serif;
+    margin:0 0 14px;font-size:19px;color:var(--a);display:flex;align-items:center;gap:9px}
+  .dot{width:11px;height:11px;border-radius:50%;background:var(--a);display:inline-block}
+
+  .bank{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;
+    background:#f6fbf9;border:2px dashed var(--a);border-radius:14px;padding:12px}
+  .chip{font-size:12.5px;font-weight:600;background:#fff;border:1px solid var(--line);
+    border-radius:999px;padding:5px 12px}
+  .chip b{color:var(--a);margin-right:3px}
+
+  .items{display:grid;gap:11px}
+  .items.grid{grid-template-columns:repeat(auto-fill,minmax(255px,1fr))}
+  .it{background:#fafcfb;border:1px solid var(--line);border-radius:14px;
+    padding:13px 15px;position:relative;transition:.16s}
+  .n{position:absolute;top:-9px;left:12px;font-size:11px;font-weight:bold;color:#fff;
+    background:var(--a);border-radius:7px;padding:1px 8px}
+  .tx{display:block;font-size:13.5px;font-weight:700;line-height:1.5;margin:4px 0 9px}
+
+  .note{background:#fffdf2;border:2px solid var(--ink);border-radius:8px;
+    padding:12px 10px;text-align:center;margin:6px 0 8px;
+    box-shadow:3px 3px 0 rgba(31,49,64,.18);transform:rotate(-.7deg)}
+  .note span{display:block;font-family:"Futura","Avenir Next Condensed",sans-serif;
+    font-size:14px;font-weight:bold;line-height:1.35}
+  .ask{font-size:11px;color:var(--muted);font-style:italic;margin-bottom:7px}
+
+  .bubble{font-size:13.5px;font-weight:700;line-height:1.5;margin:4px 0 9px;
+    background:#eef7ff;border-left:4px solid var(--a);border-radius:0 10px 10px 0;padding:9px 12px}
+
+  select{width:100%;font-family:inherit;font-size:13px;font-weight:600;color:var(--ink);
+    background:#fff;border:2px solid var(--line);border-radius:10px;
+    padding:9px 32px 9px 11px;cursor:pointer;
+    -webkit-appearance:none;-moz-appearance:none;appearance:none;
+    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='13'%20height='13'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%237d8f96'%20stroke-width='3'%3E%3Cpath%20d='M6%209l6%206%206-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 11px center;transition:.16s;outline:none}
+  select:hover{border-color:var(--a)}
+  select:focus{box-shadow:0 0 0 3px rgba(0,0,0,.07)}
+  .it.correct{border-color:var(--ok);background:var(--ok-bg)}
+  .it.correct select{border-color:var(--ok);color:var(--ok)}
+  .it.wrong{border-color:var(--bad);background:var(--bad-bg)}
+  .it.wrong select{border-color:var(--bad);color:var(--bad)}
+  .mk{display:block;font-size:11.5px;font-weight:bold;margin-top:6px;min-height:14px}
+  .it.correct .mk{color:var(--ok)}
+  .it.wrong .mk{color:var(--bad)}
+
+  .act{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+  .ck,.rs{font-family:inherit;font-weight:bold;cursor:pointer;border:none;
+    border-radius:12px;transition:.15s}
+  .ck{background:var(--a);color:#fff;font-size:14px;padding:11px 22px;
+    box-shadow:0 6px 14px rgba(0,0,0,.15)}
+  .ck:hover{transform:translateY(-2px)}
+  .rs{background:#fff;color:var(--muted);border:2px solid var(--line);font-size:14px;padding:10px 16px}
+  .rs:hover{color:var(--ink)}
+  .sc{margin-left:auto;font-weight:bold;font-size:14px;color:var(--a);
+    background:#f6fbf9;border:2px solid var(--a);border-radius:12px;padding:8px 16px;
+    opacity:0;transform:scale(.9);transition:.25s}
+  .sc.show{opacity:1;transform:scale(1)}
+
+  .nav{text-align:center;margin-top:28px}
+  .nav a{color:var(--mint);font-weight:bold;text-decoration:none;font-size:13px;
+    border:2px solid var(--line);border-radius:12px;padding:8px 16px;display:inline-block;background:#fff}
+  .nav a:hover{border-color:var(--mint)}
+  footer{text-align:center;margin-top:14px;font-size:11px;color:var(--muted);letter-spacing:1px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <p>Teacherkat &middot; IESA2026</p>
+    <h1>Matching &middot; Signs &middot; Conversations</h1>
+    <small>Vocabulario, avisos y respuestas naturales &mdash; nivel A1 / A2</small>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-p="match" style="--a:#14a08a">&#128269; Matching</button>
+    <button class="tab" data-p="signs" style="--a:#ff6b57">&#128681; Signs &amp; Notices</button>
+    <button class="tab" data-p="conv" style="--a:#3f8fd6">&#128172; Conversations</button>
+  </div>
+
+  <section class="pane active" id="match" style="--a:#14a08a">
+<div class="set" id="m1"><h3><span class="dot"></span>Travelling</h3><div class="bank"><span class="chip"><b>A</b> Bag</span><span class="chip"><b>B</b> Bottle</span><span class="chip"><b>C</b> Camera</span><span class="chip"><b>D</b> Countryside</span><span class="chip"><b>E</b> Helmet</span><span class="chip"><b>F</b> Map</span><span class="chip"><b>G</b> Station</span></div><div class="items"><div class="it" data-answer="A"><span class="n">1</span><span class="tx">You put your clothes in it.</span><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Bag</option><option value="B">B. Bottle</option><option value="C">C. Camera</option><option value="D">D. Countryside</option><option value="E">E. Helmet</option><option value="F">F. Map</option><option value="G">G. Station</option></select><span class="mk"></span></div><div class="it" data-answer="C"><span class="n">2</span><span class="tx">You take nice photos of new places with it.</span><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Bag</option><option value="B">B. Bottle</option><option value="C">C. Camera</option><option value="D">D. Countryside</option><option value="E">E. Helmet</option><option value="F">F. Map</option><option value="G">G. Station</option></select><span class="mk"></span></div><div class="it" data-answer="G"><span class="n">3</span><span class="tx">In this place, you can buy tickets and take the bus.</span><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Bag</option><option value="B">B. Bottle</option><option value="C">C. Camera</option><option value="D">D. Countryside</option><option value="E">E. Helmet</option><option value="F">F. Map</option><option value="G">G. Station</option></select><span class="mk"></span></div><div class="it" data-answer="B"><span class="n">4</span><span class="tx">You drink water from this if you are thirsty.</span><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Bag</option><option value="B">B. Bottle</option><option value="C">C. Camera</option><option value="D">D. Countryside</option><option value="E">E. Helmet</option><option value="F">F. Map</option><option value="G">G. Station</option></select><span class="mk"></span></div><div class="it" data-answer="F"><span class="n">5</span><span class="tx">You use it when you want to look for towns and rivers.</span><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Bag</option><option value="B">B. Bottle</option><option value="C">C. Camera</option><option value="D">D. Countryside</option><option value="E">E. Helmet</option><option value="F">F. Map</option><option value="G">G. Station</option></select><span class="mk"></span></div></div><div class="act"><button class="ck" onclick="check('m1')">&#10003; Revisar</button><button class="rs" onclick="reset('m1')">&#8634;</button><span class="sc"></span></div></div>
+<div class="set" id="m2"><h3><span class="dot"></span>Tourism</h3><div class="bank"><span class="chip"><b>A</b> Airport</span><span class="chip"><b>B</b> Bus</span><span class="chip"><b>C</b> Camera</span><span class="chip"><b>D</b> Car</span><span class="chip"><b>E</b> Hotel</span><span class="chip"><b>F</b> Map</span><span class="chip"><b>G</b> Ship</span></div><div class="items"><div class="it" data-answer="F"><span class="n">1</span><span class="tx">Tourists use this drawing to look for famous places to visit.</span><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Airport</option><option value="B">B. Bus</option><option value="C">C. Camera</option><option value="D">D. Car</option><option value="E">E. Hotel</option><option value="F">F. Map</option><option value="G">G. Ship</option></select><span class="mk"></span></div><div class="it" data-answer="C"><span class="n">2</span><span class="tx">You can take photos with this.</span><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Airport</option><option value="B">B. Bus</option><option value="C">C. Camera</option><option value="D">D. Car</option><option value="E">E. Hotel</option><option value="F">F. Map</option><option value="G">G. Ship</option></select><span class="mk"></span></div><div class="it" data-answer="D"><span class="n">3</span><span class="tx">It's small and you drive it to go to new places.</span><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Airport</option><option value="B">B. Bus</option><option value="C">C. Camera</option><option value="D">D. Car</option><option value="E">E. Hotel</option><option value="F">F. Map</option><option value="G">G. Ship</option></select><span class="mk"></span></div><div class="it" data-answer="G"><span class="n">4</span><span class="tx">On this, you can go from a beach to the sea.</span><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Airport</option><option value="B">B. Bus</option><option value="C">C. Camera</option><option value="D">D. Car</option><option value="E">E. Hotel</option><option value="F">F. Map</option><option value="G">G. Ship</option></select><span class="mk"></span></div><div class="it" data-answer="A"><span class="n">5</span><span class="tx">Here tourists take planes to visit different places around the world.</span><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Airport</option><option value="B">B. Bus</option><option value="C">C. Camera</option><option value="D">D. Car</option><option value="E">E. Hotel</option><option value="F">F. Map</option><option value="G">G. Ship</option></select><span class="mk"></span></div></div><div class="act"><button class="ck" onclick="check('m2')">&#10003; Revisar</button><button class="rs" onclick="reset('m2')">&#8634;</button><span class="sc"></span></div></div>
+<div class="set" id="m3"><h3><span class="dot"></span>A Day Outdoors</h3><div class="bank"><span class="chip"><b>A</b> Blanket</span><span class="chip"><b>B</b> Glass</span><span class="chip"><b>C</b> Grass</span><span class="chip"><b>D</b> Hat</span><span class="chip"><b>E</b> Park</span><span class="chip"><b>F</b> Salad</span><span class="chip"><b>G</b> Sandwich</span></div><div class="items"><div class="it" data-answer="C"><span class="n">1</span><span class="tx">You find this plant on the ground of fields and the countryside.</span><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Blanket</option><option value="B">B. Glass</option><option value="C">C. Grass</option><option value="D">D. Hat</option><option value="E">E. Park</option><option value="F">F. Salad</option><option value="G">G. Sandwich</option></select><span class="mk"></span></div><div class="it" data-answer="F"><span class="n">2</span><span class="tx">It has many vegetables and you can eat it in a bowl.</span><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Blanket</option><option value="B">B. Glass</option><option value="C">C. Grass</option><option value="D">D. Hat</option><option value="E">E. Park</option><option value="F">F. Salad</option><option value="G">G. Sandwich</option></select><span class="mk"></span></div><div class="it" data-answer="E"><span class="n">3</span><span class="tx">This place has trees and children can play there.</span><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Blanket</option><option value="B">B. Glass</option><option value="C">C. Grass</option><option value="D">D. Hat</option><option value="E">E. Park</option><option value="F">F. Salad</option><option value="G">G. Sandwich</option></select><span class="mk"></span></div><div class="it" data-answer="B"><span class="n">4</span><span class="tx">You need this to drink lemonade when you are thirsty.</span><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Blanket</option><option value="B">B. Glass</option><option value="C">C. Grass</option><option value="D">D. Hat</option><option value="E">E. Park</option><option value="F">F. Salad</option><option value="G">G. Sandwich</option></select><span class="mk"></span></div><div class="it" data-answer="D"><span class="n">5</span><span class="tx">You wear this on your head for the sun.</span><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Blanket</option><option value="B">B. Glass</option><option value="C">C. Grass</option><option value="D">D. Hat</option><option value="E">E. Park</option><option value="F">F. Salad</option><option value="G">G. Sandwich</option></select><span class="mk"></span></div></div><div class="act"><button class="ck" onclick="check('m3')">&#10003; Revisar</button><button class="rs" onclick="reset('m3')">&#8634;</button><span class="sc"></span></div></div>
+<div class="set" id="m4"><h3><span class="dot"></span>Animals</h3><div class="bank"><span class="chip"><b>A</b> Cat</span><span class="chip"><b>B</b> Cow</span><span class="chip"><b>C</b> Dolphin</span><span class="chip"><b>D</b> Giraffe</span><span class="chip"><b>E</b> Horse</span><span class="chip"><b>F</b> Lion</span><span class="chip"><b>G</b> Panda</span></div><div class="items"><div class="it" data-answer="G"><span class="n">1</span><span class="tx">This black and white animal lives in trees.</span><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Cat</option><option value="B">B. Cow</option><option value="C">C. Dolphin</option><option value="D">D. Giraffe</option><option value="E">E. Horse</option><option value="F">F. Lion</option><option value="G">G. Panda</option></select><span class="mk"></span></div><div class="it" data-answer="C"><span class="n">2</span><span class="tx">It lives and swims in rivers and oceans.</span><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Cat</option><option value="B">B. Cow</option><option value="C">C. Dolphin</option><option value="D">D. Giraffe</option><option value="E">E. Horse</option><option value="F">F. Lion</option><option value="G">G. Panda</option></select><span class="mk"></span></div><div class="it" data-answer="D"><span class="n">3</span><span class="tx">It's orange and brown, and it has a long neck.</span><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Cat</option><option value="B">B. Cow</option><option value="C">C. Dolphin</option><option value="D">D. Giraffe</option><option value="E">E. Horse</option><option value="F">F. Lion</option><option value="G">G. Panda</option></select><span class="mk"></span></div><div class="it" data-answer="A"><span class="n">4</span><span class="tx">This pet is very clean and sleeps a lot.</span><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Cat</option><option value="B">B. Cow</option><option value="C">C. Dolphin</option><option value="D">D. Giraffe</option><option value="E">E. Horse</option><option value="F">F. Lion</option><option value="G">G. Panda</option></select><span class="mk"></span></div><div class="it" data-answer="F"><span class="n">5</span><span class="tx">It's a strong animal from the jungle that runs quickly.</span><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Cat</option><option value="B">B. Cow</option><option value="C">C. Dolphin</option><option value="D">D. Giraffe</option><option value="E">E. Horse</option><option value="F">F. Lion</option><option value="G">G. Panda</option></select><span class="mk"></span></div></div><div class="act"><button class="ck" onclick="check('m4')">&#10003; Revisar</button><button class="rs" onclick="reset('m4')">&#8634;</button><span class="sc"></span></div></div>
+<div class="set" id="m5"><h3><span class="dot"></span>Food</h3><div class="bank"><span class="chip"><b>A</b> Broccoli</span><span class="chip"><b>B</b> Candy</span><span class="chip"><b>C</b> Fries</span><span class="chip"><b>D</b> Onion</span><span class="chip"><b>E</b> Pineapple</span><span class="chip"><b>F</b> Tea</span><span class="chip"><b>G</b> Tomato</span></div><div class="items"><div class="it" data-answer="B"><span class="n">1</span><span class="tx">Children love to eat it, and it comes in fun colors.</span><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Broccoli</option><option value="B">B. Candy</option><option value="C">C. Fries</option><option value="D">D. Onion</option><option value="E">E. Pineapple</option><option value="F">F. Tea</option><option value="G">G. Tomato</option></select><span class="mk"></span></div><div class="it" data-answer="F"><span class="n">2</span><span class="tx">People make it with leaves, and they can drink it.</span><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Broccoli</option><option value="B">B. Candy</option><option value="C">C. Fries</option><option value="D">D. Onion</option><option value="E">E. Pineapple</option><option value="F">F. Tea</option><option value="G">G. Tomato</option></select><span class="mk"></span></div><div class="it" data-answer="E"><span class="n">3</span><span class="tx">The inside is yellow, and people say it has many eyes.</span><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Broccoli</option><option value="B">B. Candy</option><option value="C">C. Fries</option><option value="D">D. Onion</option><option value="E">E. Pineapple</option><option value="F">F. Tea</option><option value="G">G. Tomato</option></select><span class="mk"></span></div><div class="it" data-answer="A"><span class="n">4</span><span class="tx">This is a vegetable in the shape of a little tree.</span><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Broccoli</option><option value="B">B. Candy</option><option value="C">C. Fries</option><option value="D">D. Onion</option><option value="E">E. Pineapple</option><option value="F">F. Tea</option><option value="G">G. Tomato</option></select><span class="mk"></span></div><div class="it" data-answer="G"><span class="n">5</span><span class="tx">It is red and you can find it on pizza and pasta.</span><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Broccoli</option><option value="B">B. Candy</option><option value="C">C. Fries</option><option value="D">D. Onion</option><option value="E">E. Pineapple</option><option value="F">F. Tea</option><option value="G">G. Tomato</option></select><span class="mk"></span></div></div><div class="act"><button class="ck" onclick="check('m5')">&#10003; Revisar</button><button class="rs" onclick="reset('m5')">&#8634;</button><span class="sc"></span></div></div>
+  </section>
+
+  <section class="pane" id="signs" style="--a:#ff6b57">
+<div class="set" id="s1"><h3><span class="dot"></span>Signs &amp; Notices &mdash; Set 1</h3><div class="items grid"><div class="it sign" data-answer="B"><span class="n">6</span><div class="note"><span>3D glasses here</span><span>Thank you</span></div><div class="ask">You would see this...</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. in a restaurant.</option><option value="B">B. in a cinema.</option><option value="C">C. in a home store.</option></select><span class="mk"></span></div><div class="it sign" data-answer="A"><span class="n">7</span><div class="note"><span>Happy birthday, Ana!</span><span>We love you.</span></div><div class="ask">You would see this...</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. on a cake.</option><option value="B">B. on a candy bag.</option><option value="C">C. on a box of cereal.</option></select><span class="mk"></span></div><div class="it sign" data-answer="A"><span class="n">8</span><div class="note"><span>TODAY</span><span>Piano lessons with Mrs Wilson</span><span>Room 11 - 2:00 pm</span></div><div class="ask">You would see this...</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. at a school.</option><option value="B">B. in a mall.</option><option value="C">C. at a playground.</option></select><span class="mk"></span></div><div class="it sign" data-answer="C"><span class="n">9</span><div class="note"><span>Come and try the new</span><span>beautiful red shirts</span><span>and black skirts</span></div><div class="ask">You would see this...</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. in a candy store.</option><option value="B">B. in a flower store.</option><option value="C">C. in a clothes store.</option></select><span class="mk"></span></div><div class="it sign" data-answer="A"><span class="n">10</span><div class="note"><span>Silence please,</span><span>reading time</span></div><div class="ask">You would see this...</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. in a classroom.</option><option value="B">B. in a hall.</option><option value="C">C. in a bookshop.</option></select><span class="mk"></span></div></div><div class="act"><button class="ck" onclick="check('s1')">&#10003; Revisar</button><button class="rs" onclick="reset('s1')">&#8634;</button><span class="sc"></span></div></div>
+<div class="set" id="s2"><h3><span class="dot"></span>Signs &amp; Notices &mdash; Set 2</h3><div class="items grid"><div class="it sign" data-answer="A"><span class="n">6</span><div class="note"><span>Fantastic apple pie</span><span>for birthdays!</span></div><div class="ask">You would see this...</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. in a cake shop.</option><option value="B">B. in a fruit shop.</option><option value="C">C. in a candy shop.</option></select><span class="mk"></span></div><div class="it sign" data-answer="A"><span class="n">7</span><div class="note"><span>Play with me!</span><span>Children 2+</span></div><div class="ask">You would see this...</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. on a doll box.</option><option value="B">B. on a milk box.</option><option value="C">C. on a shoe box.</option></select><span class="mk"></span></div><div class="it sign" data-answer="A"><span class="n">8</span><div class="note"><span>Get one for your birthday</span><span>Chocolate and banana</span><span>for $20</span></div><div class="ask">You would see this...</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. in a cake store.</option><option value="B">B. in a flower store.</option><option value="C">C. in a drug store.</option></select><span class="mk"></span></div><div class="it sign" data-answer="B"><span class="n">9</span><div class="note"><span>Pick up food here.</span><span>Enjoy!</span></div><div class="ask">You would see this...</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. at a playground.</option><option value="B">B. in a cafeteria.</option><option value="C">C. on a bus.</option></select><span class="mk"></span></div><div class="it sign" data-answer="C"><span class="n">10</span><div class="note"><span>Today</span><span>2x3 balls and games</span><span>for children</span></div><div class="ask">You would see this...</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. in a playground.</option><option value="B">B. in a classroom.</option><option value="C">C. in a sport store.</option></select><span class="mk"></span></div></div><div class="act"><button class="ck" onclick="check('s2')">&#10003; Revisar</button><button class="rs" onclick="reset('s2')">&#8634;</button><span class="sc"></span></div></div>
+<div class="set" id="s3"><h3><span class="dot"></span>Signs &amp; Notices &mdash; Set 3</h3><div class="items grid"><div class="it sign" data-answer="A"><span class="n">6</span><div class="note"><span>Not swimming here</span><span>There are jellyfish</span></div><div class="ask">You would see this...</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. at a beach.</option><option value="B">B. at a garden.</option><option value="C">C. in the pool.</option></select><span class="mk"></span></div><div class="it sign" data-answer="C"><span class="n">7</span><div class="note"><span>Don't feed</span><span>the monkeys</span></div><div class="ask">You would see this...</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. at a playground.</option><option value="B">B. at a supermarket.</option><option value="C">C. at a zoo.</option></select><span class="mk"></span></div><div class="it sign" data-answer="B"><span class="n">8</span><div class="note"><span>“Baby yum yum”</span><span>Rice cakes for kids</span><span>18 cakes</span></div><div class="ask">You would see this...</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. on a kitchen wall.</option><option value="B">B. on a food box.</option><option value="C">C. on a handbag.</option></select><span class="mk"></span></div><div class="it sign" data-answer="A"><span class="n">9</span><div class="note"><span>How do I drive?</span></div><div class="ask">You would see this...</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. on a truck.</option><option value="B">B. on a train.</option><option value="C">C. on a motorbike.</option></select><span class="mk"></span></div><div class="it sign" data-answer="B"><span class="n">10</span><div class="note"><span>Draw a line to complete</span><span>the snake and color it</span></div><div class="ask">You would see this...</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. on a wall.</option><option value="B">B. on a test.</option><option value="C">C. on a bookcase.</option></select><span class="mk"></span></div></div><div class="act"><button class="ck" onclick="check('s3')">&#10003; Revisar</button><button class="rs" onclick="reset('s3')">&#8634;</button><span class="sc"></span></div></div>
+<div class="set" id="s4"><h3><span class="dot"></span>Signs &amp; Notices &mdash; Set 4</h3><div class="items grid"><div class="it sign" data-answer="A"><span class="n">6</span><div class="note"><span>Please don't clap</span><span>at the animals</span></div><div class="ask">You would see this...</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. in a zoo.</option><option value="B">B. in a garden.</option><option value="C">C. in a playground.</option></select><span class="mk"></span></div><div class="it sign" data-answer="B"><span class="n">7</span><div class="note"><span>No pets here</span><span>thank you</span></div><div class="ask">You would see this...</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. at a park.</option><option value="B">B. in a hospital.</option><option value="C">C. on the street.</option></select><span class="mk"></span></div><div class="it sign" data-answer="C"><span class="n">8</span><div class="note"><span>Small pets</span><span>can play here</span></div><div class="ask">You would see this...</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. in a children's playground.</option><option value="B">B. in a swimming pool.</option><option value="C">C. in a dog park.</option></select><span class="mk"></span></div><div class="it sign" data-answer="A"><span class="n">9</span><div class="note"><span>Enjoy your favorite fruit</span><span>and green drinks</span><span>2X1 today</span></div><div class="ask">You would see this...</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. in a juice store.</option><option value="B">B. in a meat store.</option><option value="C">C. in a candy store.</option></select><span class="mk"></span></div><div class="it sign" data-answer="B"><span class="n">10</span><div class="note"><span>Don't run in the halls</span></div><div class="ask">You would see this...</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. in a square.</option><option value="B">B. in a hospital.</option><option value="C">C. in an apartment.</option></select><span class="mk"></span></div></div><div class="act"><button class="ck" onclick="check('s4')">&#10003; Revisar</button><button class="rs" onclick="reset('s4')">&#8634;</button><span class="sc"></span></div></div>
+<div class="set" id="s5"><h3><span class="dot"></span>Signs &amp; Notices &mdash; Set 5</h3><div class="items grid"><div class="it sign" data-answer="C"><span class="n">6</span><div class="note"><span>Please, choose the one</span><span>you want to read.</span></div><div class="ask">You would see this...</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. on a board.</option><option value="B">B. on a computer.</option><option value="C">C. on a bookcase.</option></select><span class="mk"></span></div><div class="it sign" data-answer="A"><span class="n">7</span><div class="note"><span>Silence please,</span><span>reading time</span></div><div class="ask">You would see this...</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. in a classroom.</option><option value="B">B. in a hall.</option><option value="C">C. in a bookshop.</option></select><span class="mk"></span></div><div class="it sign" data-answer="A"><span class="n">8</span><div class="note"><span>This is not a toy</span></div><div class="ask">You would see this...</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. on a camera.</option><option value="B">B. on a book.</option><option value="C">C. on a drink.</option></select><span class="mk"></span></div><div class="it sign" data-answer="A"><span class="n">9</span><div class="note"><span>TICKETS FOR 9 PM SHOW</span><span>TODAY</span><span>$25.000</span></div><div class="ask">You would see this...</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. in a cinema.</option><option value="B">B. in a bank.</option><option value="C">C. on a train.</option></select><span class="mk"></span></div><div class="it sign" data-answer="A"><span class="n">10</span><div class="note"><span>TODAY</span><span>Piano lessons with Mrs Wilson</span><span>Room 11 - 2:00 pm</span></div><div class="ask">You would see this...</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. at a school.</option><option value="B">B. in a mall.</option><option value="C">C. at a playground.</option></select><span class="mk"></span></div></div><div class="act"><button class="ck" onclick="check('s5')">&#10003; Revisar</button><button class="rs" onclick="reset('s5')">&#8634;</button><span class="sc"></span></div></div>
+  </section>
+
+  <section class="pane" id="conv" style="--a:#3f8fd6">
+<div class="set" id="c1"><h3><span class="dot"></span>Conversations &mdash; Set 1</h3><div class="items"><div class="it conv" data-answer="B"><span class="n">11</span><div class="bubble">Did you forget the appointment?</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Maybe next time.</option><option value="B">B. I guess I did.</option><option value="C">C. It finished late.</option></select><span class="mk"></span></div><div class="it conv" data-answer="A"><span class="n">12</span><div class="bubble">Let's go to the zoo tomorrow!</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. It is closed.</option><option value="B">B. How many?</option><option value="C">C. Nice monkeys.</option></select><span class="mk"></span></div><div class="it conv" data-answer="C"><span class="n">13</span><div class="bubble">How often do you dance?</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. I need a break.</option><option value="B">B. Not everyone practices.</option><option value="C">C. Most weekends.</option></select><span class="mk"></span></div><div class="it conv" data-answer="A"><span class="n">14</span><div class="bubble">You should call the waiter to pay the bill.</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Are you sure?</option><option value="B">B. Congratulations.</option><option value="C">C. Thank me!</option></select><span class="mk"></span></div><div class="it conv" data-answer="C"><span class="n">15</span><div class="bubble">Can I talk to Sam, please?</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. That's cool.</option><option value="B">B. Don't you agree?</option><option value="C">C. Just a moment.</option></select><span class="mk"></span></div></div><div class="act"><button class="ck" onclick="check('c1')">&#10003; Revisar</button><button class="rs" onclick="reset('c1')">&#8634;</button><span class="sc"></span></div></div>
+<div class="set" id="c2"><h3><span class="dot"></span>Conversations &mdash; Set 2</h3><div class="items"><div class="it conv" data-answer="C"><span class="n">11</span><div class="bubble">Why didn't you put your new coat on yesterday?</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. I like jeans.</option><option value="B">B. Let's dress up.</option><option value="C">C. It was too warm.</option></select><span class="mk"></span></div><div class="it conv" data-answer="A"><span class="n">12</span><div class="bubble">The movie is about a really big family.</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Is it good?</option><option value="B">B. Is that a lot?</option><option value="C">C. Is your mom ok?</option></select><span class="mk"></span></div><div class="it conv" data-answer="B"><span class="n">13</span><div class="bubble">Why are they hiding?</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Come here now!</option><option value="B">B. I've got no idea.</option><option value="C">C. Is it near?</option></select><span class="mk"></span></div><div class="it conv" data-answer="A"><span class="n">14</span><div class="bubble">Everyone bought tickets for the concert.</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Is it on Saturday?</option><option value="B">B. There was noise.</option><option value="C">C. It is fair!</option></select><span class="mk"></span></div><div class="it conv" data-answer="C"><span class="n">15</span><div class="bubble">It seems I'll be the new boss of the business department.</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Excuse me!</option><option value="B">B. It's ready!</option><option value="C">C. Congratulations!</option></select><span class="mk"></span></div></div><div class="act"><button class="ck" onclick="check('c2')">&#10003; Revisar</button><button class="rs" onclick="reset('c2')">&#8634;</button><span class="sc"></span></div></div>
+<div class="set" id="c3"><h3><span class="dot"></span>Conversations &mdash; Set 3</h3><div class="items"><div class="it conv" data-answer="A"><span class="n">11</span><div class="bubble">You have to eat breakfast every morning.</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. You're right.</option><option value="B">B. Let's have lunch.</option><option value="C">C. Fruit is good.</option></select><span class="mk"></span></div><div class="it conv" data-answer="C"><span class="n">12</span><div class="bubble">Anything to drink?</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. It doesn't matter.</option><option value="B">B. Can I keep it?</option><option value="C">C. That's all, thanks.</option></select><span class="mk"></span></div><div class="it conv" data-answer="B"><span class="n">13</span><div class="bubble">Was the oven finally repaired?</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. I ordered pizza.</option><option value="B">B. It's still not working.</option><option value="C">C. The waiter was late.</option></select><span class="mk"></span></div><div class="it conv" data-answer="C"><span class="n">14</span><div class="bubble">Alex, how are things in your job?</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Too long.</option><option value="B">B. Nothing else.</option><option value="C">C. Not bad.</option></select><span class="mk"></span></div><div class="it conv" data-answer="B"><span class="n">15</span><div class="bubble">Oh dear! I forgot how to use this cellphone.</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. It's repaired.</option><option value="B">B. Let me help you.</option><option value="C">C. Be prepared.</option></select><span class="mk"></span></div></div><div class="act"><button class="ck" onclick="check('c3')">&#10003; Revisar</button><button class="rs" onclick="reset('c3')">&#8634;</button><span class="sc"></span></div></div>
+<div class="set" id="c4"><h3><span class="dot"></span>Conversations &mdash; Set 4</h3><div class="items"><div class="it conv" data-answer="C"><span class="n">11</span><div class="bubble">Laura and Alex must travel to Bogotá on Wednesday to see their doctor.</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. My kitten's coughing.</option><option value="B">B. That's the nurse!</option><option value="C">C. Are they sick?</option></select><span class="mk"></span></div><div class="it conv" data-answer="A"><span class="n">12</span><div class="bubble">I have already finished my math homework.</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. I forgot about it!</option><option value="B">B. Don't you remember?</option><option value="C">C. You teach geography.</option></select><span class="mk"></span></div><div class="it conv" data-answer="A"><span class="n">13</span><div class="bubble">Make sure you put on your seat belt.</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. I almost forgot.</option><option value="B">B. Here's your change.</option><option value="C">C. Unfortunately, not.</option></select><span class="mk"></span></div><div class="it conv" data-answer="B"><span class="n">14</span><div class="bubble">You won't believe this!</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. That's very kind!</option><option value="B">B. What happened?</option><option value="C">C. As soon as possible.</option></select><span class="mk"></span></div><div class="it conv" data-answer="C"><span class="n">15</span><div class="bubble">Have you had this awful pain in your toe before?</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. I'm not ready yet.</option><option value="B">B. This way, please.</option><option value="C">C. Only once.</option></select><span class="mk"></span></div></div><div class="act"><button class="ck" onclick="check('c4')">&#10003; Revisar</button><button class="rs" onclick="reset('c4')">&#8634;</button><span class="sc"></span></div></div>
+<div class="set" id="c5"><h3><span class="dot"></span>Conversations &mdash; Set 5</h3><div class="items"><div class="it conv" data-answer="C"><span class="n">11</span><div class="bubble">I have lots of toys here.</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Nice garden!</option><option value="B">B. I love jumping.</option><option value="C">C. Can I play with you?</option></select><span class="mk"></span></div><div class="it conv" data-answer="A"><span class="n">12</span><div class="bubble">Will you pick me up later, if possible?</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Sure!</option><option value="B">B. Look out!</option><option value="C">C. You're welcome!</option></select><span class="mk"></span></div><div class="it conv" data-answer="A"><span class="n">13</span><div class="bubble">Where is the closest bank?</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. It's on the corner.</option><option value="B">B. It is late.</option><option value="C">C. It's eleven thirty.</option></select><span class="mk"></span></div><div class="it conv" data-answer="B"><span class="n">14</span><div class="bubble">I like the new student in my class.</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Good idea!</option><option value="B">B. That's nice!</option><option value="C">C. Keep right.</option></select><span class="mk"></span></div><div class="it conv" data-answer="A"><span class="n">15</span><div class="bubble">I can clean the house for you today.</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. That's nice!</option><option value="B">B. They're mine.</option><option value="C">C. How many?</option></select><span class="mk"></span></div></div><div class="act"><button class="ck" onclick="check('c5')">&#10003; Revisar</button><button class="rs" onclick="reset('c5')">&#8634;</button><span class="sc"></span></div></div>
+<div class="set" id="c6"><h3><span class="dot"></span>Conversations &mdash; Set 6</h3><div class="items"><div class="it conv" data-answer="A"><span class="n">11</span><div class="bubble">Shall we go?</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Not yet.</option><option value="B">B. How often?</option><option value="C">C. Don't worry.</option></select><span class="mk"></span></div><div class="it conv" data-answer="C"><span class="n">12</span><div class="bubble">It is very hot today.</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. It is raining.</option><option value="B">B. It's very cold.</option><option value="C">C. It's summer.</option></select><span class="mk"></span></div><div class="it conv" data-answer="B"><span class="n">13</span><div class="bubble">I'm tired, I want to go to sleep now.</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Have a nice day.</option><option value="B">B. See you tomorrow.</option><option value="C">C. So, let's begin.</option></select><span class="mk"></span></div><div class="it conv" data-answer="C"><span class="n">14</span><div class="bubble">Why don't we go to the beach?</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Same to you!</option><option value="B">B. Nice to meet you!</option><option value="C">C. Sounds nice!</option></select><span class="mk"></span></div><div class="it conv" data-answer="A"><span class="n">15</span><div class="bubble">Have a nice trip and good luck!</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Thanks!</option><option value="B">B. Me too!</option><option value="C">C. I love it!</option></select><span class="mk"></span></div></div><div class="act"><button class="ck" onclick="check('c6')">&#10003; Revisar</button><button class="rs" onclick="reset('c6')">&#8634;</button><span class="sc"></span></div></div>
+<div class="set" id="c7"><h3><span class="dot"></span>Conversations &mdash; Set 7</h3><div class="items"><div class="it conv" data-answer="C"><span class="n">11</span><div class="bubble">I'm afraid I have to buy a new laptop.</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Not often.</option><option value="B">B. That's brilliant.</option><option value="C">C. What's wrong?</option></select><span class="mk"></span></div><div class="it conv" data-answer="C"><span class="n">12</span><div class="bubble">How often do you dance?</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. I need a break.</option><option value="B">B. Not everyone practices.</option><option value="C">C. Most weekends.</option></select><span class="mk"></span></div><div class="it conv" data-answer="A"><span class="n">13</span><div class="bubble">Have a nice trip and good luck!</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Thanks.</option><option value="B">B. Me too.</option><option value="C">C. I love it!</option></select><span class="mk"></span></div><div class="it conv" data-answer="A"><span class="n">14</span><div class="bubble">I don't like meatballs.</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Have some chicken.</option><option value="B">B. It's in the kitchen.</option><option value="C">C. That's a lot.</option></select><span class="mk"></span></div><div class="it conv" data-answer="A"><span class="n">15</span><div class="bubble">Ana missed the train.</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. What a pity.</option><option value="B">B. Never mind.</option><option value="C">C. How long is it?</option></select><span class="mk"></span></div></div><div class="act"><button class="ck" onclick="check('c7')">&#10003; Revisar</button><button class="rs" onclick="reset('c7')">&#8634;</button><span class="sc"></span></div></div>
+<div class="set" id="c8"><h3><span class="dot"></span>Conversations &mdash; Set 8</h3><div class="items"><div class="it conv" data-answer="B"><span class="n">71</span><div class="bubble">I'm going to enter the geography competition, starting next October 24th.</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Excellent prize!</option><option value="B">B. How long is it?</option><option value="C">C. Winners were amazing!</option></select><span class="mk"></span></div><div class="it conv" data-answer="A"><span class="n">72</span><div class="bubble">Would you like to watch TV with me?</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Cool!</option><option value="B">B. Let's answer.</option><option value="C">C. How old is it?</option></select><span class="mk"></span></div><div class="it conv" data-answer="A"><span class="n">73</span><div class="bubble">You have to eat breakfast every morning!</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. You're right.</option><option value="B">B. Let's have lunch.</option><option value="C">C. Fruit is good.</option></select><span class="mk"></span></div><div class="it conv" data-answer="C"><span class="n">74</span><div class="bubble">How often do you dance?</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. I need a break.</option><option value="B">B. Not everyone practices.</option><option value="C">C. Most weekends.</option></select><span class="mk"></span></div><div class="it conv" data-answer="B"><span class="n">75</span><div class="bubble">Was the oven finally repaired?</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. I ordered pizza.</option><option value="B">B. It's still not working.</option><option value="C">C. The waiter was late.</option></select><span class="mk"></span></div><div class="it conv" data-answer="B"><span class="n">76</span><div class="bubble">Did you forget the appointment?</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Maybe next time.</option><option value="B">B. I guess I did.</option><option value="C">C. It finished late.</option></select><span class="mk"></span></div><div class="it conv" data-answer="C"><span class="n">77</span><div class="bubble">Why didn't you put your new coat on yesterday?</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. I liked jeans.</option><option value="B">B. Let's dress up.</option><option value="C">C. It was too warm.</option></select><span class="mk"></span></div></div><div class="act"><button class="ck" onclick="check('c8')">&#10003; Revisar</button><button class="rs" onclick="reset('c8')">&#8634;</button><span class="sc"></span></div></div>
+<div class="set" id="c9"><h3><span class="dot"></span>Conversations &mdash; Set 9</h3><div class="items"><div class="it conv" data-answer="A"><span class="n">87</span><div class="bubble">How did you get that dictionary?</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. I borrowed it.</option><option value="B">B. Do you have a dollar?</option><option value="C">C. A minute ago.</option></select><span class="mk"></span></div><div class="it conv" data-answer="A"><span class="n">88</span><div class="bubble">Let's go to the zoo tomorrow!</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. It is closed.</option><option value="B">B. How many?</option><option value="C">C. Nice monkey!</option></select><span class="mk"></span></div><div class="it conv" data-answer="C"><span class="n">89</span><div class="bubble">May I have the bill?</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Not cool.</option><option value="B">B. A hot drink?</option><option value="C">C. Sure!</option></select><span class="mk"></span></div><div class="it conv" data-answer="C"><span class="n">90</span><div class="bubble">Why is she working in the city center?</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Fine!</option><option value="B">B. Come on!</option><option value="C">C. No idea!</option></select><span class="mk"></span></div><div class="it conv" data-answer="C"><span class="n">91</span><div class="bubble">Good to have you back in the school again!</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Yes, that's funny.</option><option value="B">B. Oh! How silly.</option><option value="C">C. Thanks, I'm happy.</option></select><span class="mk"></span></div><div class="it conv" data-answer="C"><span class="n">92</span><div class="bubble">Son, stop it! You could hurt someone!</div><select><option value="">&mdash; ? &mdash;</option><option value="A">A. Help me, mom!</option><option value="B">B. That's sweet!</option><option value="C">C. All right!</option></select><span class="mk"></span></div></div><div class="act"><button class="ck" onclick="check('c9')">&#10003; Revisar</button><button class="rs" onclick="reset('c9')">&#8634;</button><span class="sc"></span></div></div>
+  </section>
+
+  <div class="nav"><a href="index.html">&#8592; Volver al indice</a></div>
+  <footer>COMPATIBLE CON SAFARI (APPLE) &middot; ENGLISH PRACTICE</footer>
+</div>
+
+<script>
+  document.querySelectorAll('.tab').forEach(function(t){
+    t.addEventListener('click', function(){
+      document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active')});
+      document.querySelectorAll('.pane').forEach(function(x){x.classList.remove('active')});
+      t.classList.add('active');
+      document.getElementById(t.getAttribute('data-p')).classList.add('active');
+      try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(e){ window.scrollTo(0,0); }
+    });
+  });
+  function items(id){
+    return Array.prototype.slice.call(document.querySelectorAll('#'+id+' .it[data-answer]'));
+  }
+  function clearMarks(id){
+    items(id).forEach(function(q){
+      q.classList.remove('correct','wrong');
+      q.querySelector('.mk').textContent='';
+    });
+  }
+  function check(id){
+    clearMarks(id);
+    var qs=items(id), right=0;
+    qs.forEach(function(q){
+      var s=q.querySelector('select'), a=q.getAttribute('data-answer'), m=q.querySelector('.mk');
+      if(s.value===a){ q.classList.add('correct'); m.textContent='\u2714 Correcto'; right++; }
+      else { q.classList.add('wrong');
+             m.textContent = s.value===''?'\u2022 Sin responder':'\u2718 Incorrecto'; }
+    });
+    var sc=document.querySelector('#'+id+' .sc');
+    sc.textContent=(right===qs.length?'\uD83C\uDF89 ':'')+right+' / '+qs.length;
+    sc.classList.add('show');
+  }
+  function reset(id){
+    clearMarks(id);
+    items(id).forEach(function(q){ q.querySelector('select').value=''; });
+    document.querySelector('#'+id+' .sc').classList.remove('show');
+  }
+  document.querySelectorAll('.it[data-answer] select').forEach(function(s){
+    s.addEventListener('change', function(){
+      var q=s.closest('.it');
+      q.classList.remove('correct','wrong');
+      q.querySelector('.mk').textContent='';
+    });
+  });
+</script>
+<!--TK-CHALLENGE-->
+<style>
+  #tkBar{position:fixed;left:0;right:0;bottom:0;z-index:9999;display:none;
+    font-family:"Avenir Next","Segoe UI",Verdana,sans-serif;
+    background:linear-gradient(120deg,#1d1710,#3a2c18);color:#f6efe2;
+    border-top:3px solid #f2b705;box-shadow:0 -8px 26px rgba(0,0,0,.45);
+    padding:12px 18px;align-items:center;gap:14px;flex-wrap:wrap}
+  #tkBar.on{display:-webkit-box;display:-webkit-flex;display:flex}
+  #tkBar .tkTag{background:#f2b705;color:#241a06;font-weight:bold;font-size:11px;
+    letter-spacing:2px;border-radius:8px;padding:4px 10px;text-transform:uppercase}
+  #tkBar .tkTitle{font-weight:bold;font-size:14px}
+  #tkBar .tkPts{color:#f2b705;font-weight:bold;font-size:15px}
+  #tkBar .tkSpacer{-webkit-flex:1;flex:1}
+  #tkBar a.tkBtn,#tkBar button{font-family:inherit;font-weight:bold;font-size:14px;
+    cursor:pointer;border:none;border-radius:12px;padding:11px 20px;background:#f2b705;
+    color:#241a06;text-decoration:none;display:inline-block;
+    -webkit-appearance:none;-moz-appearance:none;appearance:none}
+  #tkBar .tkRes{font-weight:bold;font-size:14px;border-radius:12px;padding:9px 16px;
+    border:2px solid #6b5a3c;display:none}
+  #tkBar .tkRes.win{background:#173d2c;border-color:#2fbf71;color:#9ff0c4;display:inline-block}
+  #tkBar .tkRes.lose{background:#42191f;border-color:#f0616d;color:#ffb3b9;display:inline-block}
+  body.tkPad{padding-bottom:118px !important}
+</style>
+<div id="tkBar">
+  <span class="tkTag">Reto</span>
+  <span class="tkTitle" id="tkName"></span>
+  <span class="tkPts" id="tkPts"></span>
+  <span class="tkSpacer"></span>
+  <span class="tkRes" id="tkRes"></span>
+  <a class="tkBtn" id="tkGo" href="#">Finalizar y reclamar</a>
+</div>
+<script>
+(function(){
+  function qp(k){
+    var m = new RegExp('[?&]' + k + '=([^&]*)').exec(window.location.search);
+    return m ? decodeURIComponent(m[1].replace(/\+/g,' ')) : null;
+  }
+  if(qp('g') !== '1') return;
+
+  var pts  = parseInt(qp('pts')  || '100', 10);
+  var bet  = parseInt(qp('bet')  || '0',   10);
+  var sc   = parseInt(qp('s')    || '0',   10);
+  var goal = parseInt(qp('goal') || '70',  10);
+  var done = qp('d') || '';
+  var cell = qp('cell') || '';
+  var name = qp('name') || document.title;
+
+  function boardURL(s, d){
+    return 'index.html?s=' + s + (d ? '&d=' + encodeURIComponent(d) : '');
+  }
+
+  /* El enlace "Volver al indice" debe conservar el puntaje */
+  var links = document.getElementsByTagName('a');
+  for(var i = 0; i < links.length; i++){
+    var h = links[i].getAttribute('href') || '';
+    if(h.indexOf('index.html') === 0 || h.indexOf('indice_lista.html') === 0){
+      links[i].setAttribute('href', boardURL(sc, done));
+      links[i].innerHTML = '&#8592; Volver al tablero (sin reclamar)';
+    }
+  }
+
+  document.getElementById('tkName').innerHTML = name;
+  document.getElementById('tkPts').innerHTML  = pts + ' pts &nbsp;(meta ' + goal + '%)';
+  var bar = document.getElementById('tkBar');
+  bar.className = 'on';
+  document.body.className += ' tkPad';
+
+  function evaluate(){
+    var qs = document.querySelectorAll('[data-answer]');
+    var ok = 0, tot = 0;
+    for(var i = 0; i < qs.length; i++){
+      var s = qs[i].querySelector('select');
+      if(!s || s.disabled) continue;
+      tot++;
+      if(s.value === qs[i].getAttribute('data-answer')) ok++;
+    }
+    return {ok:ok, tot:tot, pct: tot ? Math.round(ok * 100 / tot) : 0};
+  }
+
+  document.getElementById('tkGo').onclick = function(e){
+    if(e && e.preventDefault) e.preventDefault();
+    var r = evaluate();
+    var win = r.pct >= goal;
+
+    var res = document.getElementById('tkRes');
+    res.className = 'tkRes ' + (win ? 'win' : 'lose');
+    res.innerHTML = (win ? '&#10004; \u00A1LOGRADO! ' : '&#10008; No alcanzo la meta. ')
+                    + r.ok + '/' + r.tot + ' (' + r.pct + '%)';
+
+    var ns = win ? sc + pts : Math.max(0, sc - bet);
+    var nd = done + (done ? '.' : '') + cell + (win ? 'W' : 'L');
+
+    var go = document.getElementById('tkGo');
+    go.innerHTML = (win ? '&#127942; +' + pts + ' pts &nbsp;' : '') + 'Volver al tablero &#8594;';
+    go.setAttribute('href', boardURL(ns, nd));
+    go.onclick = null;
+    return false;
+  };
+})();
+</script>
+
+</body>
+</html>

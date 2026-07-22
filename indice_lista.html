@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reading Practice &middot; Indice</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Avenir Next","Optima","Segoe UI",Verdana,sans-serif;
+    background:
+      radial-gradient(circle at 10% 6%, #ffe3c2 0 20%, transparent 55%),
+      radial-gradient(circle at 92% 10%, #cfe9ff 0 20%, transparent 55%),
+      radial-gradient(circle at 80% 94%, #d7f5e0 0 24%, transparent 58%),
+      #fffdf7;
+    background-attachment:fixed;
+    color:#26313f;min-height:100vh;padding:34px 18px 70px;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:960px;margin:0 auto}
+  header{
+    background:linear-gradient(120deg,#123f6d,#1e88c9 55%,#2a9d8f);
+    color:#fff;border-radius:24px;padding:26px 30px;
+    box-shadow:0 16px 34px rgba(18,63,109,.28);position:relative;overflow:hidden;
+  }
+  header::after{content:"\1F4D6";position:absolute;right:18px;top:-14px;font-size:104px;opacity:.16}
+  header p{margin:0;font-family:"Futura","Avenir Next Condensed",sans-serif;
+    font-size:11px;letter-spacing:5px;text-transform:uppercase;opacity:.9}
+  header h1{font-family:"Futura","Avenir Next Condensed","Avenir Next",sans-serif;
+    margin:4px 0 6px;font-size:34px;letter-spacing:.5px}
+  header small{font-size:13px;opacity:.92}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:16px;margin-top:24px}
+  .tile{
+    display:block;text-decoration:none;color:#fff;border-radius:20px;padding:20px 18px 18px;
+    background:linear-gradient(135deg,var(--c1),var(--c2));
+    box-shadow:0 10px 22px rgba(40,40,60,.18);position:relative;overflow:hidden;
+    transition:.18s;min-height:132px;
+  }
+  .tile:hover{transform:translateY(-4px) rotate(-.5deg);box-shadow:0 16px 30px rgba(40,40,60,.28)}
+  .tile .em{position:absolute;right:8px;bottom:2px;font-size:56px;opacity:.24}
+  .tile .nm{display:block;font-size:19px;font-weight:bold;line-height:1.25;
+    font-family:"Futura","Avenir Next Condensed","Avenir Next",sans-serif}
+  .tile .meta{display:block;margin-top:8px;font-size:11px;letter-spacing:1px;
+    background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35);
+    border-radius:999px;padding:3px 9px;width:max-content}
+  .note{margin-top:26px;font-size:12.5px;color:#7c8794;border-left:4px solid #ffb703;padding-left:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p>English Reading Practice</p>
+    <h1>Ejercicios interactivos</h1>
+    <small>Elija una lectura. Cada espacio en blanco es un menu desplegable con las opciones; al final puede revisar sus respuestas y ver el puntaje.</small>
+  </header>
+
+  <div class="grid">
+      <a class="tile" href="01_salento.html" style="--c1:#0a7d6b;--c2:#e8720b">
+        <span class="em">☕</span>
+        <span class="nm">Salento</span>
+        <span class="meta">Questions 16-23 &middot; A/B/C</span>
+      </a>
+      <a class="tile" href="02_earth_day.html" style="--c1:#1b7f4d;--c2:#1e88c9">
+        <span class="em">🌍</span>
+        <span class="nm">Earth Day</span>
+        <span class="meta">Questions 36-45 &middot; A/B/C/D</span>
+      </a>
+      <a class="tile" href="03_george_lucas.html" style="--c1:#c99a1e;--c2:#ef476f">
+        <span class="em">🎬</span>
+        <span class="nm">George Lucas</span>
+        <span class="meta">Questions 46-55 &middot; A/B/C/D</span>
+      </a>
+      <a class="tile" href="04_chinua_achebe.html" style="--c1:#a4521a;--c2:#2a7f62">
+        <span class="em">📚</span>
+        <span class="nm">Chinua Achebe</span>
+        <span class="meta">Questions 36-45 &middot; A/B/C/D</span>
+      </a>
+      <a class="tile" href="05_biographies.html" style="--c1:#3d3a54;--c2:#b8860b">
+        <span class="em">🖋</span>
+        <span class="nm">Biographies</span>
+        <span class="meta">Questions 375-384 &middot; A/B/C/D</span>
+      </a>
+      <a class="tile" href="06_spiderman_wedding.html" style="--c1:#d62828;--c2:#1d3557">
+        <span class="em">🕸</span>
+        <span class="nm">Spider-Man's Wedding</span>
+        <span class="meta">Questions 385-394 &middot; A/B/C/D</span>
+      </a>
+      <a class="tile" href="07_jamaica_kincaid.html" style="--c1:#0b7285;--c2:#e8590c">
+        <span class="em">🌴</span>
+        <span class="nm">Jamaica Kincaid</span>
+        <span class="meta">Questions 395-404 &middot; A/B/C/D</span>
+      </a>
+      <a class="tile" href="08_jane_king.html" style="--c1:#5b3a9b;--c2:#f06595">
+        <span class="em">✎</span>
+        <span class="nm">Jane King</span>
+        <span class="meta">Questions 405-414 &middot; A/B/C/D</span>
+      </a>
+      <a class="tile" href="09_aquaman.html" style="--c1:#0e6f96;--c2:#e0a020">
+        <span class="em">🌊</span>
+        <span class="nm">Aquaman</span>
+        <span class="meta">Questions 415-424 &middot; A/B/C/D</span>
+      </a>
+      <a class="tile" href="10_soledad.html" style="--c1:#8c2f52;--c2:#2f6f4e">
+        <span class="em">✍</span>
+        <span class="nm">Soledad</span>
+        <span class="meta">Questions 425-434 &middot; A/B/C/D</span>
+      </a>
+      <a class="tile" href="11_backpacking.html" style="--c1:#35682d;--c2:#d98014">
+        <span class="em">🏕</span>
+        <span class="nm">Backpacking</span>
+        <span class="meta">Questions 435-444 &middot; A/B/C/D</span>
+      </a>
+      <a class="tile" href="12_animals_movie.html" style="--c1:#7a4b1e;--c2:#c1121f">
+        <span class="em">🐮</span>
+        <span class="nm">Animals Scared (Movie)</span>
+        <span class="meta">Questions 445-454 &middot; A/B/C/D</span>
+      </a>
+      <a class="tile" href="13_chili_peppers.html" style="--c1:#b3202c;--c2:#e08e00">
+        <span class="em">🌶</span>
+        <span class="nm">Chili Peppers</span>
+        <span class="meta">Questions 455-464 &middot; A/B/C/D</span>
+      </a>
+      <a class="tile" href="14_astronaut_artist.html" style="--c1:#1f7a6a;--c2:#5b8cff">
+        <span class="em">🚀</span>
+        <span class="nm">The Astronaut Artist</span>
+        <span class="meta">Questions 465-474 &middot; A/B/C/D</span>
+      </a>
+      <a class="tile" href="15_controlled_practice.html" style="--c1:#e08b00;--c2:#8b5cf6">
+        <span class="em">🎓</span>
+        <span class="nm">Controlled Practice — 7 lecturas</span>
+        <span class="meta">Questions 39-119 &middot; Comprension</span>
+      </a>
+      <a class="tile" href="16_matching_signs_conversations.html" style="--c1:#14a08a;--c2:#3f8fd6">
+        <span class="em">🗣</span>
+        <span class="nm">Matching · Signs · Conversations</span>
+        <span class="meta">Questions 1-92 &middot; A/B/C · A-G</span>
+      </a>
+      <a class="tile" href="17_comprension_avanzada.html" style="--c1:#d97706;--c2:#2563eb">
+        <span class="em">🏆</span>
+        <span class="nm">Comprension Avanzada — 3 lecturas</span>
+        <span class="meta">Questions 24-50 &middot; A/B/C/D</span>
+      </a>
+  </div>
+
+  <p style="text-align:center;margin-top:22px"><a href="index.html" style="background:#241a06;color:#f2b705;font-weight:bold;text-decoration:none;border-radius:12px;padding:11px 22px;display:inline-block;font-size:13px">&#127942; Ir al tablero Reading Jeopardy</a></p>
+  <p class="note">Todos los archivos funcionan sin internet y estan optimizados para Safari (macOS / iPad / iPhone). La lectura va en negrita, tamano 14.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reading - Aquaman</title>
+<style>
+  :root{
+    --ink:#e8f7ff; --paper:#04203a; --card:#0a2e4f;
+    --brand:#4cc9f0; --accent:#ffd166; --line:#17466e;
+    --gapbg:#0f3c63; --gaptext:#8ee5ff; --muted:#88b6d4;
+    --ok:#1f9d55; --ok-bg:#14503a; --bad:#d64545; --bad-bg:#4f1d20;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Avenir Next","Optima","Segoe UI",Verdana,sans-serif;
+    background:
+      radial-gradient(circle at 12% 8%, #0a3a63 0 22%, transparent 60%),
+      radial-gradient(circle at 90% 12%, #0d4f55 0 20%, transparent 55%),
+      radial-gradient(circle at 82% 92%, #082a48 0 26%, transparent 60%),
+      var(--paper);
+    background-attachment:fixed;
+    color:var(--ink); min-height:100vh; padding:26px 16px 70px;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:840px;margin:0 auto}
+
+  .topbar{
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    background:linear-gradient(120deg,var(--brand),#2a9d8f 70%,var(--accent));
+    color:#fff;border-radius:20px;padding:18px 22px;
+    box-shadow:0 14px 30px rgba(0,0,0,.45); position:relative;overflow:hidden;
+  }
+  .topbar::after{content:"🌊";position:absolute;right:14px;top:-10px;font-size:82px;opacity:.20}
+  .kicker{font-family:"Futura","Avenir Next Condensed",sans-serif;
+    font-size:11px;letter-spacing:4px;text-transform:uppercase;opacity:.92;margin:0}
+  .topbar h1{font-family:"Futura","Avenir Next Condensed","Avenir Next",sans-serif;
+    margin:2px 0 0;font-size:31px;letter-spacing:.6px}
+  .pill{background:rgba(255,255,255,.20);border:1px solid rgba(255,255,255,.42);
+    padding:5px 12px;border-radius:999px;font-size:12px;font-weight:bold;z-index:1}
+
+  .instr{margin:18px 0 6px;font-size:13px;color:var(--muted);font-style:italic;
+    border-left:4px solid var(--accent);padding-left:12px}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:22px;
+    padding:26px 28px;margin-top:16px;box-shadow:0 10px 26px rgba(0,0,0,.45);position:relative}
+  .card::before{content:"";position:absolute;top:0;left:0;right:0;bottom:0;border-radius:22px;pointer-events:none;
+    border:2px dashed rgba(255,209,102,0.18);margin:7px}
+
+  /* ---- LECTURA: negrita, tamano 14 ---- */
+  .reading{font-weight:700;font-size:14px;line-height:2.4}
+  .reading p{margin:0 0 16px}
+
+  .gap{position:relative;display:inline-block;margin:0 2px}
+  .gap select{
+    font-family:inherit;font-weight:bold;font-size:13px;color:var(--gaptext);
+    background:var(--gapbg);border:2px solid var(--accent);border-radius:10px;
+    padding:2px 26px 2px 10px;cursor:pointer;
+    -webkit-appearance:none;-moz-appearance:none;appearance:none;
+    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='12'%20height='12'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23ffd166'%20stroke-width='3'%3E%3Cpath%20d='M6%209l6%206%206-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 8px center;
+    transition:.18s;outline:none;
+  }
+  .gap select:hover{transform:translateY(-1px)}
+  .gap select:focus{box-shadow:0 0 0 3px rgba(255,209,102,0.4)}
+  .gap select:disabled{opacity:.85;cursor:default}
+  .gap .num{position:absolute;top:-14px;left:2px;font-size:10px;font-weight:bold;
+    color:#fff;background:var(--brand);border-radius:6px;padding:0 5px}
+  .gap.correct select{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+  .gap.wrong select{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+  .gap .mark{margin-left:3px;font-weight:bold}
+  .gap.correct .mark{color:var(--ok)}
+  .gap.wrong .mark{color:var(--bad)}
+
+  .example-tag{display:inline-block;background:var(--brand);color:#fff;font-size:10px;
+    font-weight:bold;border-radius:6px;padding:1px 7px;vertical-align:middle;margin-left:4px}
+
+  .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px;align-items:center}
+  button{font-family:inherit;font-weight:bold;font-size:15px;cursor:pointer;
+    border:none;border-radius:14px;padding:12px 24px;transition:.15s}
+  .check{background:linear-gradient(120deg,var(--accent),#2a9d8f);color:#fff;
+    box-shadow:0 8px 18px rgba(0,0,0,.45)}
+  .check:hover{transform:translateY(-2px)}
+  .reset{background:transparent;color:var(--ink);border:2px solid var(--line)}
+  .reset:hover{background:var(--gapbg)}
+
+  .score{margin-left:auto;font-weight:bold;font-size:15px;color:var(--brand);
+    background:var(--gapbg);border:2px solid var(--accent);border-radius:14px;padding:10px 18px;
+    opacity:0;transform:scale(.9);transition:.25s}
+  .score.show{opacity:1;transform:scale(1)}
+
+  .nav{text-align:center;margin-top:26px;font-size:13px}
+  .nav a{color:var(--brand);font-weight:bold;text-decoration:none;
+    border:2px solid var(--line);border-radius:12px;padding:8px 16px;display:inline-block}
+  .nav a:hover{background:var(--gapbg)}
+  footer{text-align:center;margin-top:16px;font-size:11px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div>
+      <p class="kicker">Reading &middot; Use of English</p>
+      <h1>Aquaman</h1>
+    </div>
+    <span class="pill">Questions 415-424 &middot; A/B/C/D</span>
+  </div>
+
+  <p class="instr">Lea el texto y seleccione la palabra correcta para cada espacio. Despliegue cada casilla y elija la opcion correcta.</p>
+
+  <div class="card">
+    <div class="reading">
+      <p>Over the decades, there has been great <span class="gap"><span class="num">0</span><select disabled><option selected>interest</option></select></span><span class="example-tag">EJEMPLO</span> from experts in comics in exploring Aquaman's origin. He has curly blond hair and <span class="gap" data-answer="C"><span class="num">415</span><select><option value="">&mdash; ? &mdash;</option><option value="A">slightly</option><option value="B">shortly</option><option value="C">usually</option><option value="D">approximately</option></select></span> wears tight clothing. Aquaman turned into a hero with superhuman <span class="gap" data-answer="C"><span class="num">416</span><select><option value="">&mdash; ? &mdash;</option><option value="A">influences</option><option value="B">attempts</option><option value="C">powers</option><option value="D">styles</option></select></span> such as the ability to breathe underwater and to communicate with sea creatures, amongst others. Regarding his occupation, he <span class="gap" data-answer="A"><span class="num">417</span><select><option value="">&mdash; ? &mdash;</option><option value="A">used</option><option value="B">using</option><option value="C">use</option><option value="D">uses</option></select></span> to be the leader of Atlantis.</p>
+      <p>In the early <span class="gap" data-answer="B"><span class="num">418</span><select><option value="">&mdash; ? &mdash;</option><option value="A">choices</option><option value="B">versions</option><option value="C">notices</option><option value="D">takeaways</option></select></span> of Aquaman, he was the son of a human father and an Atlantean lady. <span class="gap" data-answer="A"><span class="num">419</span><select><option value="">&mdash; ? &mdash;</option><option value="A">Besides</option><option value="B">Despite</option><option value="C">Within</option><option value="D">Amongst</option></select></span>, he became one of the first superheroes to get married. His enemies were Black Manta, who has always <span class="gap" data-answer="C"><span class="num">420</span><select><option value="">&mdash; ? &mdash;</option><option value="A">completed</option><option value="B">required</option><option value="C">intended</option><option value="D">focused</option></select></span> to kill Aquaman's family, and Orm Curry who would later <span class="gap" data-answer="B"><span class="num">421</span><select><option value="">&mdash; ? &mdash;</option><option value="A">is</option><option value="B">be</option><option value="C">was</option><option value="D">were</option></select></span> known as the Ocean Master.</p>
+      <p>By 1973, Aquaman had <span class="gap" data-answer="B"><span class="num">422</span><select><option value="">&mdash; ? &mdash;</option><option value="A">shown</option><option value="B">appeared</option><option value="C">developed</option><option value="D">experienced</option></select></span> in animated television shows. Afterwards, the Aquaman movie made him <span class="gap" data-answer="A"><span class="num">423</span><select><option value="">&mdash; ? &mdash;</option><option value="A">shine</option><option value="B">shone</option><option value="C">shines</option><option value="D">shining</option></select></span> like a star. If Aquaman <span class="gap" data-answer="D"><span class="num">424</span><select><option value="">&mdash; ? &mdash;</option><option value="A">admits</option><option value="B">achieves</option><option value="C">register</option><option value="D">appears</option></select></span> in more films, he will definitely become a more popular comic character.</p>
+    </div>
+
+    <div class="actions">
+      <button class="check" onclick="check()">&#10003; Revisar respuestas</button>
+      <button class="reset" onclick="reset()">&#8634; Reiniciar</button>
+      <div class="score" id="score"></div>
+    </div>
+  </div>
+
+  <div class="nav"><a href="index.html">&#8592; Volver al indice</a></div>
+  <footer>Ejercicio interactivo &middot; compatible con Safari (Apple) &middot; TESOL practice</footer>
+</div>
+
+<script>
+  var gaps = Array.prototype.slice.call(document.querySelectorAll('.gap')).filter(function(g){
+    return !g.querySelector('select').disabled;
+  });
+  function clearMarks(){
+    gaps.forEach(function(g){
+      g.classList.remove('correct','wrong');
+      var m=g.querySelector('.mark'); if(m) m.remove();
+    });
+  }
+  function check(){
+    clearMarks(); var right=0;
+    gaps.forEach(function(g){
+      var sel=g.querySelector('select'), ans=g.getAttribute('data-answer');
+      var mark=document.createElement('span'); mark.className='mark';
+      if(sel.value===ans){ g.classList.add('correct'); mark.textContent='\u2714'; right++; }
+      else { g.classList.add('wrong'); mark.textContent = sel.value===''?'\u2022':'\u2718'; }
+      g.appendChild(mark);
+    });
+    var s=document.getElementById('score');
+    s.textContent = (right===gaps.length ? '\uD83C\uDF89 \u00A1Perfecto! ' : 'Puntaje: ') + right + ' / ' + gaps.length;
+    s.classList.add('show');
+  }
+  function reset(){
+    clearMarks();
+    gaps.forEach(function(g){ g.querySelector('select').value=''; });
+    document.getElementById('score').classList.remove('show');
+  }
+  gaps.forEach(function(g){
+    g.querySelector('select').addEventListener('change', function(){
+      g.classList.remove('correct','wrong');
+      var m=g.querySelector('.mark'); if(m) m.remove();
+    });
+  });
+</script>
+<!--TK-CHALLENGE-->
+<style>
+  #tkBar{position:fixed;left:0;right:0;bottom:0;z-index:9999;display:none;
+    font-family:"Avenir Next","Segoe UI",Verdana,sans-serif;
+    background:linear-gradient(120deg,#1d1710,#3a2c18);color:#f6efe2;
+    border-top:3px solid #f2b705;box-shadow:0 -8px 26px rgba(0,0,0,.45);
+    padding:12px 18px;align-items:center;gap:14px;flex-wrap:wrap}
+  #tkBar.on{display:-webkit-box;display:-webkit-flex;display:flex}
+  #tkBar .tkTag{background:#f2b705;color:#241a06;font-weight:bold;font-size:11px;
+    letter-spacing:2px;border-radius:8px;padding:4px 10px;text-transform:uppercase}
+  #tkBar .tkTitle{font-weight:bold;font-size:14px}
+  #tkBar .tkPts{color:#f2b705;font-weight:bold;font-size:15px}
+  #tkBar .tkSpacer{-webkit-flex:1;flex:1}
+  #tkBar a.tkBtn,#tkBar button{font-family:inherit;font-weight:bold;font-size:14px;
+    cursor:pointer;border:none;border-radius:12px;padding:11px 20px;background:#f2b705;
+    color:#241a06;text-decoration:none;display:inline-block;
+    -webkit-appearance:none;-moz-appearance:none;appearance:none}
+  #tkBar .tkRes{font-weight:bold;font-size:14px;border-radius:12px;padding:9px 16px;
+    border:2px solid #6b5a3c;display:none}
+  #tkBar .tkRes.win{background:#173d2c;border-color:#2fbf71;color:#9ff0c4;display:inline-block}
+  #tkBar .tkRes.lose{background:#42191f;border-color:#f0616d;color:#ffb3b9;display:inline-block}
+  body.tkPad{padding-bottom:118px !important}
+</style>
+<div id="tkBar">
+  <span class="tkTag">Reto</span>
+  <span class="tkTitle" id="tkName"></span>
+  <span class="tkPts" id="tkPts"></span>
+  <span class="tkSpacer"></span>
+  <span class="tkRes" id="tkRes"></span>
+  <a class="tkBtn" id="tkGo" href="#">Finalizar y reclamar</a>
+</div>
+<script>
+(function(){
+  function qp(k){
+    var m = new RegExp('[?&]' + k + '=([^&]*)').exec(window.location.search);
+    return m ? decodeURIComponent(m[1].replace(/\+/g,' ')) : null;
+  }
+  if(qp('g') !== '1') return;
+
+  var pts  = parseInt(qp('pts')  || '100', 10);
+  var bet  = parseInt(qp('bet')  || '0',   10);
+  var sc   = parseInt(qp('s')    || '0',   10);
+  var goal = parseInt(qp('goal') || '70',  10);
+  var done = qp('d') || '';
+  var cell = qp('cell') || '';
+  var name = qp('name') || document.title;
+
+  function boardURL(s, d){
+    return 'index.html?s=' + s + (d ? '&d=' + encodeURIComponent(d) : '');
+  }
+
+  /* El enlace "Volver al indice" debe conservar el puntaje */
+  var links = document.getElementsByTagName('a');
+  for(var i = 0; i < links.length; i++){
+    var h = links[i].getAttribute('href') || '';
+    if(h.indexOf('index.html') === 0 || h.indexOf('indice_lista.html') === 0){
+      links[i].setAttribute('href', boardURL(sc, done));
+      links[i].innerHTML = '&#8592; Volver al tablero (sin reclamar)';
+    }
+  }
+
+  document.getElementById('tkName').innerHTML = name;
+  document.getElementById('tkPts').innerHTML  = pts + ' pts &nbsp;(meta ' + goal + '%)';
+  var bar = document.getElementById('tkBar');
+  bar.className = 'on';
+  document.body.className += ' tkPad';
+
+  function evaluate(){
+    var qs = document.querySelectorAll('[data-answer]');
+    var ok = 0, tot = 0;
+    for(var i = 0; i < qs.length; i++){
+      var s = qs[i].querySelector('select');
+      if(!s || s.disabled) continue;
+      tot++;
+      if(s.value === qs[i].getAttribute('data-answer')) ok++;
+    }
+    return {ok:ok, tot:tot, pct: tot ? Math.round(ok * 100 / tot) : 0};
+  }
+
+  document.getElementById('tkGo').onclick = function(e){
+    if(e && e.preventDefault) e.preventDefault();
+    var r = evaluate();
+    var win = r.pct >= goal;
+
+    var res = document.getElementById('tkRes');
+    res.className = 'tkRes ' + (win ? 'win' : 'lose');
+    res.innerHTML = (win ? '&#10004; \u00A1LOGRADO! ' : '&#10008; No alcanzo la meta. ')
+                    + r.ok + '/' + r.tot + ' (' + r.pct + '%)';
+
+    var ns = win ? sc + pts : Math.max(0, sc - bet);
+    var nd = done + (done ? '.' : '') + cell + (win ? 'W' : 'L');
+
+    var go = document.getElementById('tkGo');
+    go.innerHTML = (win ? '&#127942; +' + pts + ' pts &nbsp;' : '') + 'Volver al tablero &#8594;';
+    go.setAttribute('href', boardURL(ns, nd));
+    go.onclick = null;
+    return false;
+  };
+})();
+</script>
+
+</body>
+</html>

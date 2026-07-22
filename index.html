@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TEACHERKAT &middot; Reading Jeopardy</title>
+<style>
+  :root{
+    --bg:#1b1610; --panel:#2a2118; --panel2:#33291d;
+    --ink:#f7f0e2; --gold:#f2b705; --amber:#e08b00; --line:#4b3d2a;
+    --muted:#b8a586; --win:#2fbf71; --lose:#f0616d;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Avenir Next","Optima","Segoe UI",Verdana,sans-serif;
+    background:
+      radial-gradient(circle at 88% 4%, rgba(224,139,0,.30) 0 24%, transparent 58%),
+      radial-gradient(circle at 4% 96%, rgba(20,160,138,.18) 0 24%, transparent 58%),
+      var(--bg);
+    background-attachment:fixed;
+    color:var(--ink); min-height:100vh; padding:24px 16px 80px;
+    position:relative; overflow-x:hidden;
+    -webkit-text-size-adjust:100%;
+  }
+  /* ---------- FONDO TEACHERKAT ---------- */
+  body::before{
+    content:"";
+    position:fixed; top:-35%; left:-35%; width:180%; height:180%;
+    z-index:0; pointer-events:none;
+    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='440'%20height='230'%3E%3Ctext%20x='0'%20y='62'%20font-family='Futura,Impact,Helvetica,sans-serif'%20font-size='46'%20font-weight='bold'%20fill='%23f2b705'%3ETEACHERKAT%3C/text%3E%3Ctext%20x='96'%20y='170'%20font-family='Futura,Impact,Helvetica,sans-serif'%20font-size='42'%20font-weight='bold'%20fill='%23e08b00'%3EIESA%202026%3C/text%3E%3C/svg%3E");
+    background-repeat:repeat;
+    opacity:.09;
+    -webkit-transform:rotate(-16deg);
+    transform:rotate(-16deg);
+  }
+  .wrap{max-width:1060px;margin:0 auto;position:relative;z-index:1}
+
+  /* ---------- CABECERA ---------- */
+  header{
+    background:linear-gradient(120deg,var(--amber),var(--gold));
+    color:#241a06;border-radius:22px;padding:20px 26px;
+    box-shadow:0 18px 38px rgba(0,0,0,.5);
+    display:flex;align-items:center;gap:22px;flex-wrap:wrap;
+    position:relative;overflow:hidden;
+  }
+  header::after{content:"\1F3AF";position:absolute;right:-6px;top:-14px;font-size:104px;opacity:.16}
+  .logo{flex:0 0 auto;line-height:0;
+    -webkit-filter:drop-shadow(0 5px 10px rgba(0,0,0,.45));
+    filter:drop-shadow(0 5px 10px rgba(0,0,0,.45))}
+  .logo svg{display:block}
+  .brand p{margin:0;font-family:"Futura","Avenir Next Condensed",sans-serif;
+    font-size:11px;letter-spacing:6px;text-transform:uppercase;font-weight:bold}
+  .brand h1{font-family:"Futura","Avenir Next Condensed","Avenir Next",sans-serif;
+    margin:3px 0 0;font-size:32px;letter-spacing:1px}
+
+  .wallet{margin-left:auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap;z-index:1}
+  .box{background:rgba(36,26,6,.86);border-radius:16px;padding:10px 18px;text-align:center;
+    border:2px solid rgba(255,255,255,.22)}
+  .box .lbl{display:block;font-size:9.5px;letter-spacing:2.5px;text-transform:uppercase;
+    color:var(--gold);font-weight:bold}
+  .box .val{display:block;font-family:"Futura","Avenir Next Condensed",sans-serif;
+    font-size:28px;font-weight:bold;color:#fff;line-height:1.1}
+  .box.flash{-webkit-animation:pop .6s ease;animation:pop .6s ease}
+  @-webkit-keyframes pop{0%{-webkit-transform:scale(1)}40%{-webkit-transform:scale(1.22)}100%{-webkit-transform:scale(1)}}
+  @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+
+  .betbox{display:flex;align-items:center;gap:8px}
+  .betbox button{width:34px;height:34px;border:none;border-radius:10px;cursor:pointer;
+    background:#241a06;color:var(--gold);font-size:19px;font-weight:bold;line-height:1;
+    transition:.14s;font-family:inherit;-webkit-appearance:none;appearance:none}
+  .betbox button:hover{background:#3a2b0c}
+  .betbox .val{min-width:74px}
+
+  /* ---------- TABLERO ---------- */
+  .board{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
+  .cat{
+    background:var(--panel);border:2px solid var(--line);border-radius:16px;
+    padding:14px 10px;text-align:center;
+    font-family:"Futura","Avenir Next Condensed","Avenir Next",sans-serif;
+    font-size:14px;font-weight:bold;letter-spacing:1.4px;text-transform:uppercase;
+    color:var(--c);border-bottom:5px solid var(--c);
+  }
+  .cell{
+    background:linear-gradient(160deg,var(--panel2),var(--panel));
+    border:2px solid var(--line);border-radius:16px;
+    min-height:96px;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:4px;cursor:pointer;transition:.18s;position:relative;
+    padding:10px;overflow:hidden;
+  }
+  .cell:hover{-webkit-transform:translateY(-4px);transform:translateY(-4px);
+    border-color:var(--c);box-shadow:0 12px 24px rgba(0,0,0,.45)}
+  .cell .pts{font-family:"Futura","Avenir Next Condensed",sans-serif;
+    font-size:33px;font-weight:bold;color:var(--gold);line-height:1}
+  .cell .nm{font-size:10.5px;color:var(--muted);text-align:center;line-height:1.35;padding:0 4px}
+  .cell .em{position:absolute;right:5px;bottom:0;font-size:34px;opacity:.15}
+  .cell.done{opacity:.42;cursor:default;pointer-events:none}
+  .cell.done::after{content:attr(data-mark);position:absolute;top:0;left:0;right:0;bottom:0;
+    display:flex;align-items:center;justify-content:center;font-size:44px}
+  .cell.won{border-color:var(--win)}
+  .cell.lost{border-color:var(--lose)}
+
+  /* ---------- MODAL ---------- */
+  .ov{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(10,8,4,.88);z-index:100;
+    display:none;align-items:center;justify-content:center;padding:20px}
+  .ov.on{display:-webkit-flex;display:flex}
+  .modal{background:var(--panel);border:3px solid var(--gold);border-radius:22px;
+    max-width:470px;width:100%;padding:26px;text-align:center;
+    box-shadow:0 24px 60px rgba(0,0,0,.7)}
+  .modal h2{font-family:"Futura","Avenir Next Condensed","Avenir Next",sans-serif;
+    margin:0 0 4px;font-size:24px;color:var(--gold)}
+  .modal .sub{font-size:12.5px;color:var(--muted);margin-bottom:16px}
+  .stake{background:#1b1610;border:2px dashed var(--gold);border-radius:14px;
+    padding:14px;margin-bottom:18px}
+  .stake .big{font-family:"Futura","Avenir Next Condensed",sans-serif;
+    font-size:38px;font-weight:bold;color:var(--gold);line-height:1}
+  .stake .note{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.6}
+  .modal button{font-family:inherit;font-weight:bold;font-size:14.5px;cursor:pointer;
+    border:none;border-radius:13px;padding:13px 20px;transition:.15s;margin:4px;
+    -webkit-appearance:none;appearance:none}
+  .go{background:var(--gold);color:#241a06;box-shadow:0 8px 18px rgba(0,0,0,.45)}
+  .cancel{background:transparent;color:var(--muted);border:2px solid var(--line)}
+  .cancel:hover{color:var(--ink)}
+  .claim{display:none;margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
+  .claim.on{display:block}
+  .claim p{font-size:12.5px;color:var(--muted);margin:0 0 10px;line-height:1.6}
+  .yes{background:var(--win);color:#06281a}
+  .no{background:var(--lose);color:#2e0a0e}
+
+  .final{margin-top:14px;background:linear-gradient(120deg,#3a2c18,#241a06 60%,#3a2c18);
+    border:3px solid var(--gold);border-radius:20px;padding:20px 22px;cursor:pointer;
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:relative;overflow:hidden;
+    transition:.18s;box-shadow:0 12px 28px rgba(0,0,0,.45)}
+  .final:hover{-webkit-transform:translateY(-4px);transform:translateY(-4px)}
+  .final .ftag{background:var(--gold);color:#241a06;font-size:10px;font-weight:bold;
+    letter-spacing:3px;text-transform:uppercase;border-radius:8px;padding:5px 11px}
+  .final .fname{font-family:"Futura","Avenir Next Condensed",sans-serif;
+    font-size:21px;font-weight:bold;color:var(--gold)}
+  .final .fsub{font-size:11.5px;color:var(--muted)}
+  .final .fpts{margin-left:auto;font-family:"Futura","Avenir Next Condensed",sans-serif;
+    font-size:38px;font-weight:bold;color:#fff;line-height:1;z-index:1}
+  .final .fem{position:absolute;right:96px;top:-8px;font-size:74px;opacity:.14}
+  .final.done{opacity:.45;pointer-events:none}
+
+  /* ---------- PIE ---------- */
+  .foot{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+  .foot button,.foot a{font-family:inherit;font-size:12.5px;font-weight:bold;
+    background:var(--panel);color:var(--muted);border:2px solid var(--line);
+    border-radius:12px;padding:10px 18px;cursor:pointer;text-decoration:none;
+    display:inline-block;transition:.15s;-webkit-appearance:none;appearance:none}
+  .foot button:hover,.foot a:hover{color:var(--gold);border-color:var(--gold)}
+  .sig{text-align:center;margin-top:16px;font-size:10.5px;color:var(--muted);letter-spacing:3px}
+
+  @media(max-width:760px){
+    .board{grid-template-columns:repeat(2,1fr)}
+    .cat{font-size:12px}
+    .cell .pts{font-size:27px}
+    .wallet{margin-left:0;width:100%}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+<div class="logo" aria-label="TEACHERKAT">
+      <svg viewBox="0 0 120 120" width="74" height="74">
+        <circle cx="60" cy="60" r="56" fill="#241a06" stroke="#f2b705" stroke-width="5"/>
+        <path d="M30 46 L26 20 L50 34 Z" fill="#f2b705"/>
+        <path d="M90 46 L94 20 L70 34 Z" fill="#f2b705"/>
+        <path d="M30 46 Q60 30 90 46 Q96 70 84 86 Q60 100 36 86 Q24 70 30 46 Z" fill="#f2b705"/>
+        <circle cx="47" cy="60" r="5.5" fill="#241a06"/>
+        <circle cx="73" cy="60" r="5.5" fill="#241a06"/>
+        <path d="M60 70 l-5 6 h10 z" fill="#241a06"/>
+        <path d="M60 78 q-7 7 -16 4 M60 78 q7 7 16 4" stroke="#241a06" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M22 34 L60 18 L98 34 L60 50 Z" fill="#e08b00" stroke="#241a06" stroke-width="2"/>
+        <path d="M88 40 v16" stroke="#241a06" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="brand">
+      <p>Teacherkat &middot; IESA 2026</p>
+      <h1>Reading Jeopardy</h1>
+    </div>
+    <div class="wallet">
+      <div class="box" id="scoreBox">
+        <span class="lbl">Puntaje</span>
+        <span class="val" id="score">0</span>
+      </div>
+      <div class="box">
+        <span class="lbl">Apuesta</span>
+        <div class="betbox">
+          <button onclick="bet(-50)">&minus;</button>
+          <span class="val" id="betv">0</span>
+          <button onclick="bet(50)">+</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="board" id="board"></div>
+
+
+  <div class="final" id="finalCell" onclick="openFinal()">
+    <span class="ftag">Reto Final</span>
+    <span class="fname">Comprension Avanzada</span>
+    <span class="fsub">Writing Letters &middot; Footballer &middot; Gap Year</span>
+    <span class="fpts">500</span>
+    <span class="fem">&#127942;</span>
+  </div>
+
+  <div class="foot">
+    <button onclick="resetGame()">&#8634; Reiniciar juego</button>
+    <a href="indice_lista.html">&#9776; Lista simple de ejercicios</a>
+  </div>
+  <p class="sig">&#10022; TEACHERKAT &#10022; IESA2026 &#10022;</p>
+</div>
+
+<div class="ov" id="ov">
+  <div class="modal">
+    <h2 id="mTitle"></h2>
+    <div class="sub" id="mSub"></div>
+    <div class="stake">
+      <div class="big" id="mStake"></div>
+      <div class="note" id="mNote"></div>
+    </div>
+    <div id="mStart">
+      <button class="go" onclick="startChallenge()">&#9654; Aceptar el reto</button>
+      <button class="cancel" onclick="closeModal()">Cancelar</button>
+    </div>
+    
+  </div>
+</div>
+
+<script>
+var CATS = [
+  {name:"Cloze Basico",   color:"#f2b705"},
+  {name:"Biografias",     color:"#8b5cf6"},
+  {name:"Pop & Aventura", color:"#ff6b57"},
+  {name:"Mundo & Mente",  color:"#14b8a6"}
+];
+
+var CELLS = [
+  [{p:100,f:"01_salento.html",       n:"Salento",       e:"\u2615"},
+   {p:200,f:"02_earth_day.html",     n:"Earth Day",     e:"\uD83C\uDF0D"},
+   {p:300,f:"04_chinua_achebe.html", n:"Chinua Achebe", e:"\uD83D\uDCDA"},
+   {p:400,f:"05_biographies.html",   n:"Biographies",   e:"\uD83D\uDD8B"}],
+  [{p:100,f:"07_jamaica_kincaid.html", n:"Jamaica Kincaid", e:"\uD83C\uDF34"},
+   {p:200,f:"08_jane_king.html",       n:"Jane King",       e:"\u270E"},
+   {p:300,f:"03_george_lucas.html",    n:"George Lucas",    e:"\uD83C\uDFAC"},
+   {p:400,f:"10_soledad.html",         n:"Soledad Acosta",  e:"\u270D"}],
+  [{p:100,f:"06_spiderman_wedding.html", n:"Spider-Man",      e:"\uD83D\uDD78"},
+   {p:200,f:"09_aquaman.html",           n:"Aquaman",         e:"\uD83C\uDF0A"},
+   {p:300,f:"11_backpacking.html",       n:"Backpacking",     e:"\uD83C\uDFD5"},
+   {p:400,f:"12_animals_movie.html",     n:"Animals & Movie", e:"\uD83D\uDC2E"}],
+  [{p:100,f:"13_chili_peppers.html",    n:"Chili Peppers",    e:"\uD83C\uDF36"},
+   {p:200,f:"14_astronaut_artist.html", n:"Astronaut Artist", e:"\uD83D\uDE80"},
+   {p:300,f:"16_matching_signs_conversations.html", n:"Matching / Signs / Talks", e:"\uD83D\uDDE3"},
+   {p:400,f:"15_controlled_practice.html",          n:"Controlled Practice",      e:"\uD83C\uDF93"}]
+];
+
+var score = 0, betAmt = 0, current = null, doneStr = '';
+
+function qp(k){
+  var m = new RegExp('[?&]' + k + '=([^&]*)').exec(window.location.search);
+  return m ? decodeURIComponent(m[1].replace(/\+/g,' ')) : null;
+}
+function loadState(){
+  score   = parseInt(qp('s') || '0', 10);
+  if(isNaN(score) || score < 0) score = 0;
+  doneStr = qp('d') || '';
+}
+function applyDone(){
+  if(!doneStr) return;
+  var parts = doneStr.split('.');
+  for(var i = 0; i < parts.length; i++){
+    var p = parts[i];
+    if(!p) continue;
+    var win = p.charAt(p.length - 1) === 'W';
+    var key = p.substring(0, p.length - 1);
+    var cell = (key === 'F') ? el('finalCell')
+             : el('k' + key.charAt(1) + '_' + key.charAt(3));
+    if(!cell) continue;
+    cell.className += win ? ' done won' : ' done lost';
+    cell.setAttribute('data-mark', win ? '\u2705' : '\u274C');
+  }
+}
+
+var FINAL = {p:500, f:"17_comprension_avanzada.html", n:"Comprension Avanzada"};
+function openFinal(){
+  current = {c:-1, r:-1, d:FINAL};
+  var total = FINAL.p + betAmt;
+  el('mTitle').textContent = '\uD83C\uDFC6 ' + FINAL.n;
+  el('mSub').textContent   = 'RETO FINAL  \u00B7  meta: 70% de aciertos';
+  el('mStake').textContent = '+' + total + ' pts';
+  el('mNote').innerHTML = 'Casilla final: <b>500</b>' +
+    (betAmt > 0
+      ? ' &nbsp;+&nbsp; apuesta: <b>'+betAmt+'</b><br>Si fallas pierdes los '+betAmt+' puntos apostados.'
+      : '<br>Sin apuesta: si fallas no pierdes nada.');
+  el('ov').classList.add('on');
+}
+
+function el(id){ return document.getElementById(id); }
+
+function render(){
+  var b = el('board'); b.innerHTML = '';
+  for(var c=0;c<CATS.length;c++){
+    var h = document.createElement('div');
+    h.className = 'cat';
+    h.style.setProperty('--c', CATS[c].color);
+    h.textContent = CATS[c].name;
+    b.appendChild(h);
+  }
+  for(var r=0;r<4;r++){
+    for(var c2=0;c2<CATS.length;c2++){
+      var d = CELLS[c2][r];
+      var cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.style.setProperty('--c', CATS[c2].color);
+      cell.id = 'k'+c2+'_'+r;
+      cell.innerHTML = '<span class="pts">'+d.p+'</span>'+
+                       '<span class="nm">'+d.n+'</span>'+
+                       '<span class="em">'+d.e+'</span>';
+      (function(cc,rr){
+        cell.addEventListener('click', function(){ openModal(cc,rr); });
+      })(c2,r);
+      b.appendChild(cell);
+    }
+  }
+  paint();
+}
+function paint(){
+  el('score').textContent = score;
+  el('betv').textContent  = betAmt;
+}
+function bet(d){
+  betAmt = Math.max(0, Math.min(score, betAmt + d));
+  paint();
+}
+function openModal(c,r){
+  current = {c:c, r:r, d:CELLS[c][r]};
+  var total = current.d.p + betAmt;
+  el('mTitle').textContent = current.d.n;
+  el('mSub').textContent   = CATS[c].name + '  \u00B7  meta: 70% de aciertos';
+  el('mStake').textContent = '+' + total + ' pts';
+  el('mNote').innerHTML = 'Casilla: <b>'+current.d.p+'</b>' +
+    (betAmt > 0
+      ? ' &nbsp;+&nbsp; apuesta: <b>'+betAmt+'</b><br>Si fallas pierdes los '+betAmt+' puntos apostados.'
+      : '<br>Sin apuesta: si fallas no pierdes nada.');
+  el('ov').classList.add('on');
+}
+function closeModal(){ el('ov').classList.remove('on'); }
+function startChallenge(){
+  var d = current.d, total = d.p + betAmt;
+  var cell = (current.c === -1) ? 'F' : ('c' + current.c + 'r' + current.r);
+  var url = d.f + '?g=1'
+          + '&pts='  + total
+          + '&bet='  + betAmt
+          + '&s='    + score
+          + '&goal=70'
+          + '&cell=' + cell
+          + '&d='    + encodeURIComponent(doneStr)
+          + '&name=' + encodeURIComponent(d.n);
+  window.location.href = url;   /* sin window.open: iPad bloquea emergentes */
+}
+
+function resetGame(){ window.location.href = 'index.html'; }
+loadState();
+render();
+applyDone();
+</script>
+</body>
+</html>

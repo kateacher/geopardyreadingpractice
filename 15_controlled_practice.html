@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Controlled Practice &middot; Reading Comprehension</title>
+<style>
+  :root{
+    --bg:#1d1710; --panel:#2a2118; --panel2:#332a1f; --ink:#f6efe2;
+    --gold:#f2b705; --amber:#e08b00; --line:#463a2b; --muted:#b3a288;
+    --ok:#2fbf71; --ok-bg:#173d2c; --bad:#f0616d; --bad-bg:#42191f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Avenir Next","Optima","Segoe UI",Verdana,sans-serif;
+    background:
+      radial-gradient(circle at 88% 6%, rgba(224,139,0,.28) 0 24%, transparent 58%),
+      radial-gradient(circle at 6% 92%, rgba(20,184,166,.18) 0 24%, transparent 58%),
+      var(--bg);
+    background-attachment:fixed;
+    color:var(--ink);min-height:100vh;padding:26px 16px 70px;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:900px;margin:0 auto}
+
+  header.top{
+    background:linear-gradient(120deg,var(--amber),var(--gold));
+    color:#241a06;border-radius:20px;padding:20px 24px;
+    box-shadow:0 16px 34px rgba(0,0,0,.45);position:relative;overflow:hidden;
+  }
+  header.top::after{content:"\1F393";position:absolute;right:16px;top:-12px;font-size:92px;opacity:.20}
+  header.top p{margin:0;font-family:"Futura","Avenir Next Condensed",sans-serif;
+    font-size:11px;letter-spacing:5px;text-transform:uppercase;font-weight:bold}
+  header.top h1{font-family:"Futura","Avenir Next Condensed","Avenir Next",sans-serif;
+    margin:4px 0 4px;font-size:32px;letter-spacing:.5px}
+  header.top small{font-size:12.5px;font-weight:bold;opacity:.8}
+
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 4px}
+  .tab{
+    font-family:inherit;font-size:13px;font-weight:bold;cursor:pointer;
+    background:var(--panel);color:var(--muted);border:2px solid var(--line);
+    border-radius:999px;padding:9px 16px;transition:.16s;
+  }
+  .tab:hover{color:var(--ink);border-color:var(--a)}
+  .tab.active{background:var(--a);border-color:var(--a);color:#12100c}
+
+  .pane{display:none}
+  .pane.active{display:block;animation:fade .3s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .head{display:flex;align-items:center;gap:14px;margin:18px 0 12px}
+  .head .em{font-size:36px;line-height:1}
+  .head h2{font-family:"Futura","Avenir Next Condensed","Avenir Next",sans-serif;
+    margin:0;font-size:25px;color:var(--a)}
+  .rng{font-size:11.5px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+
+  /* ---- LECTURA: negrita, tamano 14 ---- */
+  .text{
+    background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--a);
+    border-radius:16px;padding:22px 24px;box-shadow:0 10px 24px rgba(0,0,0,.35);
+  }
+  .text p{font-weight:700;font-size:14px;line-height:1.85;margin:0 0 14px}
+  .text p:last-child{margin-bottom:0}
+
+  .qs{margin-top:18px;display:grid;gap:12px}
+  .q{
+    background:var(--panel2);border:1px solid var(--line);border-radius:14px;
+    padding:14px 16px;transition:.16s;
+  }
+  .q .stem{font-size:13.5px;font-weight:bold;margin-bottom:9px;line-height:1.5}
+  .qn{display:inline-block;background:var(--a);color:#12100c;font-size:11px;font-weight:bold;
+    border-radius:7px;padding:1px 7px;margin-right:8px;vertical-align:1px}
+  .q select{
+    width:100%;font-family:inherit;font-size:13px;font-weight:bold;color:var(--ink);
+    background:#1d1710;border:2px solid var(--line);border-radius:10px;
+    padding:9px 34px 9px 12px;cursor:pointer;
+    -webkit-appearance:none;-moz-appearance:none;appearance:none;
+    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='13'%20height='13'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23f2b705'%20stroke-width='3'%3E%3Cpath%20d='M6%209l6%206%206-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 12px center;
+    transition:.16s;outline:none;
+  }
+  .q select:hover{border-color:var(--a)}
+  .q select:focus{box-shadow:0 0 0 3px rgba(242,183,5,.28)}
+  .q select:disabled{opacity:.8;cursor:default}
+  .q.correct{border-color:var(--ok)}
+  .q.correct select{background:var(--ok-bg);border-color:var(--ok);color:#9ff0c4}
+  .q.wrong{border-color:var(--bad)}
+  .q.wrong select{background:var(--bad-bg);border-color:var(--bad);color:#ffb3b9}
+  .mark{font-weight:bold;font-size:13px;margin-left:2px}
+  .q.correct .mark{color:var(--ok)}
+  .q.wrong .mark{color:var(--bad)}
+  .q.example{opacity:.85;border-style:dashed}
+  .tag{display:inline-block;background:var(--a);color:#12100c;font-size:10px;font-weight:bold;
+    border-radius:6px;padding:1px 7px;margin-top:8px}
+
+  .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;align-items:center}
+  button.check,button.reset{font-family:inherit;font-weight:bold;font-size:15px;cursor:pointer;
+    border:none;border-radius:14px;padding:12px 24px;transition:.15s}
+  .check{background:var(--a);color:#12100c;box-shadow:0 8px 18px rgba(0,0,0,.4)}
+  .check:hover{transform:translateY(-2px)}
+  .reset{background:transparent;color:var(--ink);border:2px solid var(--line)}
+  .reset:hover{border-color:var(--a)}
+  .score{margin-left:auto;font-weight:bold;font-size:15px;color:var(--a);
+    background:var(--panel);border:2px solid var(--a);border-radius:14px;padding:10px 18px;
+    opacity:0;transform:scale(.9);transition:.25s}
+  .score.show{opacity:1;transform:scale(1)}
+
+  .nav{text-align:center;margin-top:28px}
+  .nav a{color:var(--gold);font-weight:bold;text-decoration:none;font-size:13px;
+    border:2px solid var(--line);border-radius:12px;padding:8px 16px;display:inline-block}
+  .nav a:hover{border-color:var(--gold)}
+  footer{text-align:center;margin-top:14px;font-size:11px;color:var(--muted);letter-spacing:1px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <p>Teacherkat &middot; IESA2026</p>
+    <h1>Controlled Practice &mdash; Reading</h1>
+    <small>7 lecturas &middot; scanning &middot; paraphrase &middot; evidence</small>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-p="clever" style="--a:#8b5cf6">🧒 Clever Children</button>
+    <button class="tab" data-p="ai" style="--a:#14b8a6">🤖 Artificial Intelligence</button>
+    <button class="tab" data-p="basket" style="--a:#f97316">🏀 Basketball</button>
+    <button class="tab" data-p="museum" style="--a:#3b82f6">🏛 British Museum</button>
+    <button class="tab" data-p="cookie" style="--a:#b45309">🍪 A Cookie</button>
+    <button class="tab" data-p="machu" style="--a:#10b981">⛰ Machu Picchu</button>
+    <button class="tab" data-p="mind" style="--a:#e11d48">🧠 Technology & Mind</button>
+  </div>
+
+  <section class="pane active" id="clever" style="--a:#8b5cf6">
+    <div class="head"><span class="em">🧒</span><div><h2>Clever Children</h2><span class="rng">Preguntas 94 - 100</span></div></div>
+    <div class="text">
+        <p>There are some special children, who are called child prodigies. They are unusually clever. They can, for example, write music or play chess at a very young age. No-one knows why they are so clever. There is nothing unusual about their parents or their families.</p>
+        <p>When talking about child prodigies, people may usually think about Wolfgang Amadeus Mozart. The composer was a child prodigy. He could play the harpsichord when he was three, and by the time he was six his father was taking him on concert tours to show off his son's talent. Fortunately, Mozart did grow up to be a world-famous composer. Sometimes, a child prodigy is good at more than one or two things.</p>
+        <p>Francesca Contini looks like any other young teenager, but at 13, she's already started doing medicine at university. Francesca and her two older brothers are also excellent musicians and they have all played at concert halls in New York where they live. Their parents work in a supermarket. They have never been interested in music and they are very surprised by their children.</p>
+        <p>Twelve-year-old Peter Lee is already an excellent piano player. He is very bored at school, so in the evenings he teaches himself mathematics and science from books for university students. When he was five, he got first prize in a piano competition for children up to 18. At 10, Peter made his first CD. On it, he played many different kinds of music.</p>
+    </div>
+    <div class="qs">
+      <div class="q example"><div class="stem"><span class="qn">Ej.</span>0. Some child prodigies can play chess when</div><select disabled><option value="A" selected>A. they are very young.</option><option value="B">B. they go to university.</option><option value="C">C. they are 13.</option></select><span class="tag">EJEMPLO</span></div>
+      <div class="q" data-answer="C"><div class="stem"><span class="qn">94</span>Why some children are child prodigies is something people</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. don't mind.</option><option value="B">B. dislike.</option><option value="C">C. don't understand.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="C"><div class="stem"><span class="qn">95</span>According to the text, the parents of child prodigies</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. are very clever too.</option><option value="B">B. are uninterested in music.</option><option value="C">C. can be surprised by their talent.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="B"><div class="stem"><span class="qn">96</span>One of the reasons people are interested in Mozart is</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. he could play the harpsichord.</option><option value="B">B. he was a child prodigy.</option><option value="C">C. has been very popular.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="A"><div class="stem"><span class="qn">97</span>An interesting fact about child prodigies is that</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. they can have multiple talents.</option><option value="B">B. they are unusually good at one thing.</option><option value="C">C. they are bored at school.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="A"><div class="stem"><span class="qn">98</span>Francesca and other girls of her age</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. look alike.</option><option value="B">B. look at different things.</option><option value="C">C. are quite different.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="B"><div class="stem"><span class="qn">99</span>A very surprising fact about Peter is that</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. he already goes to university.</option><option value="B">B. he teaches himself math and science.</option><option value="C">C. he played the piano on his first CD.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="B"><div class="stem"><span class="qn">100</span>When Peter was five,</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. he won a prize for 18-year-olds.</option><option value="B">B. he won a music competition.</option><option value="C">C. he got a prize for playing with up to 18 children.</option></select><span class="mark"></span></div>
+    </div>
+    <div class="actions">
+      <button class="check" onclick="check('clever')">&#10003; Revisar respuestas</button>
+      <button class="reset" onclick="reset('clever')">&#8634; Reiniciar</button>
+      <div class="score"></div>
+    </div>
+  </section>
+
+  <section class="pane" id="ai" style="--a:#14b8a6">
+    <div class="head"><span class="em">🤖</span><div><h2>Artificial Intelligence</h2><span class="rng">Preguntas 113 - 119</span></div></div>
+    <div class="text">
+        <p>Believing that a machine could think was a concept first thought, a long time ago, in Greece. However, AI has been more important in these last two centuries. Here are some historical facts.</p>
+        <p><b>1950:</b> Alan Turing wrote a short document in which he included a detailed design of a complex test where a person talked to someone and had to guess if it was a robot or not.</p>
+        <p><b>1956:</b> John McCarthy created the term “artificial intelligence” at the first AI conference. Then, a year later, Allen Newell and J.C. Shaw showed their Logic Theory. Finally, Herbert Simon made the first AI software program.</p>
+        <p><b>1967:</b> Frank Rosenblatt built the first computer based on a neural program that “learned” through common errors. It was a long but enjoyable making process. Later, Minsky and Papert wrote the book <i>Perceptrons</i>, which discussed the bright future of neural programs.</p>
+        <p><b>1995:</b> Stuart Russell and Peter Norvig wrote <i>Artificial Intelligence: A Modern View</i>. It was an important textbook in the study of AI. In it, they talked about the contrast between thinking and acting in the computer systems context.</p>
+        <p><b>2015:</b> Baidu's Minwa supercomputer used a special kind of deep neural system to identify and organize photographs better than a common human.</p>
+        <p><b>2023:</b> ChatGPT applications made a big change regarding AI and its potential to do various actions. With these new practices, AIs can learn by themselves.</p>
+    </div>
+    <div class="qs">
+      <div class="q example"><div class="stem"><span class="qn">Ej.</span>0. The idea of artificial intelligence was born in</div><select disabled><option value="A" selected>A. the old Greece.</option><option value="B">B. the 20th century.</option><option value="C">C. the 2000s.</option></select><span class="tag">EJEMPLO</span></div>
+      <div class="q" data-answer="C"><div class="stem"><span class="qn">113</span>Alan Turing wrote</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. a simple map.</option><option value="B">B. an easy exam.</option><option value="C">C. a small article.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="C"><div class="stem"><span class="qn">114</span>What took place in 1956?</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. Newell shared a subject.</option><option value="B">B. Simon organized a computer.</option><option value="C">C. McCarthy invented a name.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="B"><div class="stem"><span class="qn">115</span>The first computer in 1967 learned by making</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. brilliant plans.</option><option value="B">B. normal mistakes.</option><option value="C">C. pleasant actions.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="A"><div class="stem"><span class="qn">116</span>What Russell and Norvig made explicit in 1995 was</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. a difference.</option><option value="B">B. a machine.</option><option value="C">C. an article.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="C"><div class="stem"><span class="qn">117</span>In 2015, what did the supercomputer use?</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. some first-class pictures.</option><option value="B">B. different sorts of people.</option><option value="C">C. an unusual type of program.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="B"><div class="stem"><span class="qn">118</span>Based on the text, ChatGPT</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. had several designs.</option><option value="B">B. did more than any other AI.</option><option value="C">C. could teach other apps.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="A"><div class="stem"><span class="qn">119</span>This text is mainly written for people who</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. study technology.</option><option value="B">B. sell computers.</option><option value="C">C. repair machines.</option></select><span class="mark"></span></div>
+    </div>
+    <div class="actions">
+      <button class="check" onclick="check('ai')">&#10003; Revisar respuestas</button>
+      <button class="reset" onclick="reset('ai')">&#8634; Reiniciar</button>
+      <div class="score"></div>
+    </div>
+  </section>
+
+  <section class="pane" id="basket" style="--a:#f97316">
+    <div class="head"><span class="em">🏀</span><div><h2>The First Basketball Game</h2><span class="rng">Preguntas 106 - 112</span></div></div>
+    <div class="text">
+        <p>Basketball was first played by the early Olmec people from old Mexico. Most people think it was invented in Canada, but actually the first basketball match, as we know it today, was played in Springfield, the USA, on January 20th, 1892. In 1891, Dr. Naismith was asked by the director of a school to think of a new game students could play indoors during the winter. During three weeks, Naismith wrote instructions that were easy to understand, and put together two fruit boxes for goals.</p>
+        <p>But basketball has changed since then. In fact, the first 13 instructions have grown to over 100. The most important changes are the number of players and the ball size. The first game had 18 players, 9 in each team. Since Naismith did not have the money to make a new ball, they used one for soccer. Some things have not changed, like the playing area.</p>
+        <p>The idea of the game was probably unusual to the players, as it was played for 30 minutes and the final result was 1-0. But, in the middle of the first game William R. Chase made the ball go into a fruit box, and then became known as the first player who helped his team win a basketball game. It was during this game that people who liked the sport started calling it basketball.</p>
+    </div>
+    <div class="qs">
+
+      <div class="q" data-answer="A"><div class="stem"><span class="qn">106</span>Naismith's first game happened</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. during a cold season.</option><option value="B">B. in 1891.</option><option value="C">C. for three weeks.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="C"><div class="stem"><span class="qn">107</span>The first instructions of the game were</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. a school project.</option><option value="B">B. written by a director.</option><option value="C">C. very simple.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="B"><div class="stem"><span class="qn">108</span>How many players were there in the first basketball match?</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. 13</option><option value="B">B. 18</option><option value="C">C. 9</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="B"><div class="stem"><span class="qn">109</span>What has been kept the same in the game?</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. the teams</option><option value="B">B. the space</option><option value="C">C. the ball</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="A"><div class="stem"><span class="qn">110</span>Basketball was kind of strange to players because it</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. had few goals.</option><option value="B">B. took very long.</option><option value="C">C. used fruit in it.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="C"><div class="stem"><span class="qn">111</span>What made William R. Chase famous?</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. many competitions</option><option value="B">B. his team</option><option value="C">C. a goal</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="B"><div class="stem"><span class="qn">112</span>Who gave the new name to this sport?</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. William R. Chase</option><option value="B">B. basketball lovers</option><option value="C">C. the players</option></select><span class="mark"></span></div>
+    </div>
+    <div class="actions">
+      <button class="check" onclick="check('basket')">&#10003; Revisar respuestas</button>
+      <button class="reset" onclick="reset('basket')">&#8634; Reiniciar</button>
+      <div class="score"></div>
+    </div>
+  </section>
+
+  <section class="pane" id="museum" style="--a:#3b82f6">
+    <div class="head"><span class="em">🏛</span><div><h2>The British Museum</h2><span class="rng">Preguntas 113 - 119</span></div></div>
+    <div class="text">
+        <p>A wonderful event happened in 2009: The British Museum celebrated its 250th birthday. Since 1759, when it opened, the museum has brought things from all over the world, which are carefully kept and shown to the public. These objects are from people around the world who have made them over the centuries. The first exhibition was organized by Sir Hans Sloane, a doctor whose love for nature and art began when he spent some lovely time in the West Indies, as he explains in his book about the history of Jamaica.</p>
+        <p>Sloane used most of his money on fantastic trips far from home where he got unusual objects for the museum. He clearly wanted to make sure that, for a low price, everybody could see what he thought were the most wonderful things he collected from other countries. Today's exhibition includes some of the most famous objects from around the world. They're organized in several huge rooms where visitors always look for explanations with the latest information about those cultural groups and future events; sometimes visitors must pay for special exhibitions.</p>
+        <p>The museum's goals today are to be the center of international cultural studies and to teach people about world cultures. To do this, there are interesting exhibitions and excellent courses on culture. University students are also invited to become full members, which allows them to enter to the museum's library.</p>
+    </div>
+    <div class="qs">
+      <div class="q example"><div class="stem"><span class="qn">Ej.</span>0. The event celebrated at the museum in 2009 was</div><select disabled><option value="A" selected>A. amazing.</option><option value="B">B. usual.</option><option value="C">C. pleasant.</option></select><span class="tag">EJEMPLO</span></div>
+      <div class="q" data-answer="B"><div class="stem"><span class="qn">113</span>Since its earliest days, everything the museum has brought comes from</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. a Jamaican explorer.</option><option value="B">B. different cultures.</option><option value="C">C. well-known artists.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="A"><div class="stem"><span class="qn">114</span>Sloane organized an exhibition soon after he</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. made a journey.</option><option value="B">B. studied medicine.</option><option value="C">C. became a writer.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="C"><div class="stem"><span class="qn">115</span>What did Sloane spend his money on?</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. useful guidebooks.</option><option value="B">B. large building areas.</option><option value="C">C. exciting adventures.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="C"><div class="stem"><span class="qn">116</span>Sloane believed that what he collected for the museum was</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. quite modern.</option><option value="B">B. certainly popular.</option><option value="C">C. actually awesome.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="B"><div class="stem"><span class="qn">117</span>Visitors to the museum today are interested in the</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. new spaces for exhibitions.</option><option value="B">B. details in cultural descriptions.</option><option value="C">C. free tickets for all activities.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="C"><div class="stem"><span class="qn">118</span>A clear objective for the museum today is to</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. start a library's project.</option><option value="B">B. have better college textbooks.</option><option value="C">C. offer attractive education programs.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="A"><div class="stem"><span class="qn">119</span>The text is specially about the British Museum and</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. facts about its history.</option><option value="B">B. the visitor's reviews.</option><option value="C">C. exhibitions people prefer.</option></select><span class="mark"></span></div>
+    </div>
+    <div class="actions">
+      <button class="check" onclick="check('museum')">&#10003; Revisar respuestas</button>
+      <button class="reset" onclick="reset('museum')">&#8634; Reiniciar</button>
+      <div class="score"></div>
+    </div>
+  </section>
+
+  <section class="pane" id="cookie" style="--a:#b45309">
+    <div class="head"><span class="em">🍪</span><div><h2>A Cookie</h2><span class="rng">Preguntas 1 - 8</span></div></div>
+    <div class="text">
+        <p>A cookie is a cake that you can hold in your hand. They are sweet and cooked in the oven. The earliest cookies are found in the 7th century in Persia. They were popular in Europe after the Muslims arrived in Spain. You can find documents describing cookies during the time of Queen Elizabeth I of England.</p>
+        <p>When people started to explore the world, cookies were seen as the perfect traveling food. They could be kept for long periods of time on ships. By the 14th century, you could buy cookies on the streets of Paris. Cookies came to North America through the Dutch in the late 17th century, and in the 19th century some cookies were made with cereals.</p>
+        <p>By 1840, after the Industrial Revolution, a bigger variety of cookies was available. They all had sugar and butter or oil. The first American cookies included in cook books were called <i>Jumbles</i>, <i>Plunkets</i> and <i>Cry Babies</i>, which gave no information about what was inside them.</p>
+        <p>Ruth Graves and her husband had a popular hotel that was full of guests. It was there that this woman created chocolate chip cookies.</p>
+        <p>Some people think that Graves made them by accident. She sold the idea to Nestle and was paid with chocolate by the company. Today, chocolate chip cookies are one of the most popular and delicious foods.</p>
+    </div>
+    <div class="qs">
+
+      <div class="q" data-answer="A"><div class="stem"><span class="qn">1</span>Cookies are</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. usually baked.</option><option value="B">B. only eaten for dessert.</option><option value="C">C. a big candy.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="C"><div class="stem"><span class="qn">2</span>What country are cookies from?</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. England</option><option value="B">B. Spain</option><option value="C">C. Persia</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="A"><div class="stem"><span class="qn">3</span>It was normal that cookies were</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. eaten by explorers.</option><option value="B">B. prepared during a journey.</option><option value="C">C. sold in boats.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="B"><div class="stem"><span class="qn">4</span>Cookies came to the USA around the</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. 14th century</option><option value="B">B. 17th century</option><option value="C">C. 19th century</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="B"><div class="stem"><span class="qn">5</span>After 1840, cookies had</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. the same ingredients.</option><option value="B">B. creative names.</option><option value="C">C. a larger size.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="A"><div class="stem"><span class="qn">6</span>Who was the first person to make chocolate chip cookies?</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. a businesswoman</option><option value="B">B. Mr. Graves</option><option value="C">C. a visitor</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="A"><div class="stem"><span class="qn">7</span>Chocolate chip cookies have become</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. a successful business.</option><option value="B">B. an expensive snack.</option><option value="C">C. a well known experiment.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="C"><div class="stem"><span class="qn">8</span>A title for this text could be:</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. Cookies: a modern invention</option><option value="B">B. International cookie recipes</option><option value="C">C. The history of cookies</option></select><span class="mark"></span></div>
+    </div>
+    <div class="actions">
+      <button class="check" onclick="check('cookie')">&#10003; Revisar respuestas</button>
+      <button class="reset" onclick="reset('cookie')">&#8634; Reiniciar</button>
+      <div class="score"></div>
+    </div>
+  </section>
+
+  <section class="pane" id="machu" style="--a:#10b981">
+    <div class="head"><span class="em">⛰</span><div><h2>Machu Picchu</h2><span class="rng">Preguntas 113 - 119</span></div></div>
+    <div class="text">
+        <p>Machu Picchu means “old mountain” in Quechua, one of Peru's original languages. Machu Picchu was just simply a regular part of nature until the Incas arrived in the middle of the 15th century and turned it into a spiritual place for their kings. It was found again in 1911, and one year later, international visitors began traveling to Machu Picchu.</p>
+        <p>This place is about 75 kilometers to the north of Cuzco city. Nowadays, the journey to Machu Picchu is very attractive for people who travel often, but it was this mountain in the middle of the jungle which allowed the Incas to build places that would not be found by people from other countries.</p>
+        <p>More than one thousand stairs opened the way to a special city made from rocks. Machu Picchu had many beautiful places with bright colors for the Incas to spend their time. Inca kings had guest houses where they kept their gold and jewelry. They also had special cooks and people who cleaned for them. We don't know if Machu Picchu was used as a temporary home or if it was a place where the Inca kings lived permanently.</p>
+        <p>This amazing place combined several activities the Incas preferred, such as improving their communication and growing food. They even used physics and mathematics to create amazing structures to water their plants. The Incas were glad because their engineers studied to build a strong, safe and useful city.</p>
+    </div>
+    <div class="qs">
+      <div class="q example"><div class="stem"><span class="qn">Ej.</span>0. Quechua is part of Peru's</div><select disabled><option value="A" selected>A. history.</option><option value="B">B. education.</option><option value="C">C. geography.</option></select><span class="tag">EJEMPLO</span></div>
+      <div class="q" data-answer="A"><div class="stem"><span class="qn">113</span>The Incas spent time in Machu Picchu's</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. empty spaces.</option><option value="B">B. expensive spaces.</option><option value="C">C. attractive spaces.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="C"><div class="stem"><span class="qn">114</span>Inca kings were</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. famous.</option><option value="B">B. tidy.</option><option value="C">C. rich.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="B"><div class="stem"><span class="qn">115</span>Some Incas were good at</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. baking cakes.</option><option value="B">B. designing buildings.</option><option value="C">C. writing literature.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="A"><div class="stem"><span class="qn">116</span>Machu Picchu made Incas feel</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. pleased.</option><option value="B">B. clever.</option><option value="C">C. excited.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="B"><div class="stem"><span class="qn">117</span>Before the 15th century, Machu Picchu was</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. full of people.</option><option value="B">B. a normal area.</option><option value="C">C. well known.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="A"><div class="stem"><span class="qn">118</span>In 1912, Machu Picchu was visited by</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. tourists.</option><option value="B">B. the Incas.</option><option value="C">C. rulers.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="A"><div class="stem"><span class="qn">119</span>Nowadays, the journey to Machu Picchu is</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. popular.</option><option value="B">B. wild.</option><option value="C">C. far.</option></select><span class="mark"></span></div>
+    </div>
+    <div class="actions">
+      <button class="check" onclick="check('machu')">&#10003; Revisar respuestas</button>
+      <button class="reset" onclick="reset('machu')">&#8634; Reiniciar</button>
+      <div class="score"></div>
+    </div>
+  </section>
+
+  <section class="pane" id="mind" style="--a:#e11d48">
+    <div class="head"><span class="em">🧠</span><div><h2>The Influence of Technology on Our Mind</h2><span class="rng">Preguntas 39 - 43</span></div></div>
+    <div class="text">
+        <p>I have the uncomfortable feeling that I can't concentrate the way I used to some time ago. I have noticed that my lack of concentration starts, particularly, when I attempt to focus my attention on a novel or an essay. Going back to the text becomes a challenge. This might be because I've increased the amount of time in front of a screen searching for information on the internet in the past months.</p>
+        <p>Clive Thompson suggests that Google is an extension of the mind. This search engine, he says, has a positive effect on our thinking abilities. After all, thanks to Google we have access to almost anything. However unexpected effects may result from this situation. In the 1960's Marshall McLuhan suggested that technology would provide knowledge to everyone, and that's what is happening nowadays. Online media not only produces contents, but it also controls the process of thought, making our mind jump from one thought to another so quickly that we don't even notice.</p>
+        <p>A recent study of internet search habits indicated that internet users often glance at headlines and list of contents. They succeed in getting what they need in a short time. They may well be getting much more knowledge and reliable information than ever before, but in the process, several important skills like memory may become less reliable. I fully agree with these conclusions.</p>
+        <p>Maybe I'm just a negative person. However, just as there are supporters of technological progress, there are also people who refuse to accept it. Socrates, for example, believed that writing didn't serve to promote the development of new ideas. Only time will prove me right or wrong.</p>
+    </div>
+    <div class="qs">
+
+      <div class="q" data-answer="C"><div class="stem"><span class="qn">39</span>What is the writer doing in this article?</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. Presenting the positive effects of the internet on concentration and attention.</option><option value="B">B. Suggesting that the internet could be useful to manage time and skills.</option><option value="C">C. Discussing the possible influence of the internet on people's abilities.</option><option value="D">D. Recommending how to use the internet to get reliable information.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="A"><div class="stem"><span class="qn">40</span>What idea does the writer express in the second paragraph?</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. Although Google helps people improve their skills, it disorganizes people's thought.</option><option value="B">B. The effects of search engines depend on how the content is arranged.</option><option value="C">C. It is worth recognizing the disadvantages of search engines.</option><option value="D">D. Google lets us increase our mental activity to the maximum.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="B"><div class="stem"><span class="qn">41</span>On paragraph 3, what does the writer report regarding online search habits?</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. Short texts are more interesting to users as they improve memory.</option><option value="B">B. Internet users have developed the ability to find information faster.</option><option value="C">C. The amount of available information involves the building of knowledge.</option><option value="D">D. Studies show little evidence on how memory is affected by internet use.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="A"><div class="stem"><span class="qn">42</span>In paragraph 4, how does the writer feel about technology?</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. Certain that there is a variety of opinions about its development.</option><option value="B">B. Confident that it can be improved in the future.</option><option value="C">C. Curious about its negative effects on people's minds.</option><option value="D">D. Confused about the arguments for and against it.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="D"><div class="stem"><span class="qn">43</span>A suitable title for this text could be</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. The Development of Human Intelligence.</option><option value="B">B. Efficient Ways to Access Information.</option><option value="C">C. How Online Media Improves your Memory.</option><option value="D">D. The Influence of Technology on Our Mind.</option></select><span class="mark"></span></div>
+    </div>
+    <div class="actions">
+      <button class="check" onclick="check('mind')">&#10003; Revisar respuestas</button>
+      <button class="reset" onclick="reset('mind')">&#8634; Reiniciar</button>
+      <div class="score"></div>
+    </div>
+  </section>
+
+  <div class="nav"><a href="index.html">&#8592; Volver al indice</a></div>
+  <footer>COMPATIBLE CON SAFARI (APPLE) &middot; ICFES TRAINING</footer>
+</div>
+
+<script>
+  /* Pestanas */
+  document.querySelectorAll('.tab').forEach(function(t){
+    t.addEventListener('click', function(){
+      document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active')});
+      document.querySelectorAll('.pane').forEach(function(x){x.classList.remove('active')});
+      t.classList.add('active');
+      document.getElementById(t.getAttribute('data-p')).classList.add('active');
+      try{ try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(e){ window.scrollTo(0,0); } }catch(e){ window.scrollTo(0,0); }
+    });
+  });
+
+  function items(id){
+    return Array.prototype.slice.call(
+      document.querySelectorAll('#'+id+' .q[data-answer]'));
+  }
+  function clearMarks(id){
+    items(id).forEach(function(q){
+      q.classList.remove('correct','wrong');
+      q.querySelector('.mark').textContent='';
+    });
+  }
+  function check(id){
+    clearMarks(id);
+    var qs=items(id), right=0;
+    qs.forEach(function(q){
+      var sel=q.querySelector('select'), ans=q.getAttribute('data-answer');
+      var mk=q.querySelector('.mark');
+      if(sel.value===ans){ q.classList.add('correct'); mk.textContent='\u2714 Correcto'; right++; }
+      else { q.classList.add('wrong');
+             mk.textContent = sel.value==='' ? '\u2022 Sin responder' : '\u2718 Incorrecto'; }
+    });
+    var s=document.querySelector('#'+id+' .score');
+    s.textContent=(right===qs.length?'\uD83C\uDF89 \u00A1Perfecto! ':'Puntaje: ')+right+' / '+qs.length;
+    s.classList.add('show');
+  }
+  function reset(id){
+    clearMarks(id);
+    items(id).forEach(function(q){ q.querySelector('select').value=''; });
+    document.querySelector('#'+id+' .score').classList.remove('show');
+  }
+  document.querySelectorAll('.q[data-answer] select').forEach(function(sel){
+    sel.addEventListener('change', function(){
+      var q=sel.closest('.q');
+      q.classList.remove('correct','wrong');
+      q.querySelector('.mark').textContent='';
+    });
+  });
+</script>
+<!--TK-CHALLENGE-->
+<style>
+  #tkBar{position:fixed;left:0;right:0;bottom:0;z-index:9999;display:none;
+    font-family:"Avenir Next","Segoe UI",Verdana,sans-serif;
+    background:linear-gradient(120deg,#1d1710,#3a2c18);color:#f6efe2;
+    border-top:3px solid #f2b705;box-shadow:0 -8px 26px rgba(0,0,0,.45);
+    padding:12px 18px;align-items:center;gap:14px;flex-wrap:wrap}
+  #tkBar.on{display:-webkit-box;display:-webkit-flex;display:flex}
+  #tkBar .tkTag{background:#f2b705;color:#241a06;font-weight:bold;font-size:11px;
+    letter-spacing:2px;border-radius:8px;padding:4px 10px;text-transform:uppercase}
+  #tkBar .tkTitle{font-weight:bold;font-size:14px}
+  #tkBar .tkPts{color:#f2b705;font-weight:bold;font-size:15px}
+  #tkBar .tkSpacer{-webkit-flex:1;flex:1}
+  #tkBar a.tkBtn,#tkBar button{font-family:inherit;font-weight:bold;font-size:14px;
+    cursor:pointer;border:none;border-radius:12px;padding:11px 20px;background:#f2b705;
+    color:#241a06;text-decoration:none;display:inline-block;
+    -webkit-appearance:none;-moz-appearance:none;appearance:none}
+  #tkBar .tkRes{font-weight:bold;font-size:14px;border-radius:12px;padding:9px 16px;
+    border:2px solid #6b5a3c;display:none}
+  #tkBar .tkRes.win{background:#173d2c;border-color:#2fbf71;color:#9ff0c4;display:inline-block}
+  #tkBar .tkRes.lose{background:#42191f;border-color:#f0616d;color:#ffb3b9;display:inline-block}
+  body.tkPad{padding-bottom:118px !important}
+</style>
+<div id="tkBar">
+  <span class="tkTag">Reto</span>
+  <span class="tkTitle" id="tkName"></span>
+  <span class="tkPts" id="tkPts"></span>
+  <span class="tkSpacer"></span>
+  <span class="tkRes" id="tkRes"></span>
+  <a class="tkBtn" id="tkGo" href="#">Finalizar y reclamar</a>
+</div>
+<script>
+(function(){
+  function qp(k){
+    var m = new RegExp('[?&]' + k + '=([^&]*)').exec(window.location.search);
+    return m ? decodeURIComponent(m[1].replace(/\+/g,' ')) : null;
+  }
+  if(qp('g') !== '1') return;
+
+  var pts  = parseInt(qp('pts')  || '100', 10);
+  var bet  = parseInt(qp('bet')  || '0',   10);
+  var sc   = parseInt(qp('s')    || '0',   10);
+  var goal = parseInt(qp('goal') || '70',  10);
+  var done = qp('d') || '';
+  var cell = qp('cell') || '';
+  var name = qp('name') || document.title;
+
+  function boardURL(s, d){
+    return 'index.html?s=' + s + (d ? '&d=' + encodeURIComponent(d) : '');
+  }
+
+  /* El enlace "Volver al indice" debe conservar el puntaje */
+  var links = document.getElementsByTagName('a');
+  for(var i = 0; i < links.length; i++){
+    var h = links[i].getAttribute('href') || '';
+    if(h.indexOf('index.html') === 0 || h.indexOf('indice_lista.html') === 0){
+      links[i].setAttribute('href', boardURL(sc, done));
+      links[i].innerHTML = '&#8592; Volver al tablero (sin reclamar)';
+    }
+  }
+
+  document.getElementById('tkName').innerHTML = name;
+  document.getElementById('tkPts').innerHTML  = pts + ' pts &nbsp;(meta ' + goal + '%)';
+  var bar = document.getElementById('tkBar');
+  bar.className = 'on';
+  document.body.className += ' tkPad';
+
+  function evaluate(){
+    var qs = document.querySelectorAll('[data-answer]');
+    var ok = 0, tot = 0;
+    for(var i = 0; i < qs.length; i++){
+      var s = qs[i].querySelector('select');
+      if(!s || s.disabled) continue;
+      tot++;
+      if(s.value === qs[i].getAttribute('data-answer')) ok++;
+    }
+    return {ok:ok, tot:tot, pct: tot ? Math.round(ok * 100 / tot) : 0};
+  }
+
+  document.getElementById('tkGo').onclick = function(e){
+    if(e && e.preventDefault) e.preventDefault();
+    var r = evaluate();
+    var win = r.pct >= goal;
+
+    var res = document.getElementById('tkRes');
+    res.className = 'tkRes ' + (win ? 'win' : 'lose');
+    res.innerHTML = (win ? '&#10004; \u00A1LOGRADO! ' : '&#10008; No alcanzo la meta. ')
+                    + r.ok + '/' + r.tot + ' (' + r.pct + '%)';
+
+    var ns = win ? sc + pts : Math.max(0, sc - bet);
+    var nd = done + (done ? '.' : '') + cell + (win ? 'W' : 'L');
+
+    var go = document.getElementById('tkGo');
+    go.innerHTML = (win ? '&#127942; +' + pts + ' pts &nbsp;' : '') + 'Volver al tablero &#8594;';
+    go.setAttribute('href', boardURL(ns, nd));
+    go.onclick = null;
+    return false;
+  };
+})();
+</script>
+
+</body>
+</html>

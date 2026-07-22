@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comprension Avanzada &middot; Reading</title>
+<style>
+  :root{
+    --bg:#1d1710; --panel:#2a2118; --panel2:#332a1f; --ink:#f6efe2;
+    --gold:#f2b705; --amber:#e08b00; --line:#463a2b; --muted:#b3a288;
+    --ok:#2fbf71; --ok-bg:#173d2c; --bad:#f0616d; --bad-bg:#42191f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Avenir Next","Optima","Segoe UI",Verdana,sans-serif;
+    background:
+      radial-gradient(circle at 88% 6%, rgba(224,139,0,.28) 0 24%, transparent 58%),
+      radial-gradient(circle at 6% 92%, rgba(20,184,166,.18) 0 24%, transparent 58%),
+      var(--bg);
+    background-attachment:fixed;
+    color:var(--ink);min-height:100vh;padding:26px 16px 70px;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:900px;margin:0 auto}
+
+  header.top{
+    background:linear-gradient(120deg,var(--amber),var(--gold));
+    color:#241a06;border-radius:20px;padding:20px 24px;
+    box-shadow:0 16px 34px rgba(0,0,0,.45);position:relative;overflow:hidden;
+  }
+  header.top::after{content:"\1F393";position:absolute;right:16px;top:-12px;font-size:92px;opacity:.20}
+  header.top p{margin:0;font-family:"Futura","Avenir Next Condensed",sans-serif;
+    font-size:11px;letter-spacing:5px;text-transform:uppercase;font-weight:bold}
+  header.top h1{font-family:"Futura","Avenir Next Condensed","Avenir Next",sans-serif;
+    margin:4px 0 4px;font-size:32px;letter-spacing:.5px}
+  header.top small{font-size:12.5px;font-weight:bold;opacity:.8}
+
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 4px}
+  .tab{
+    font-family:inherit;font-size:13px;font-weight:bold;cursor:pointer;
+    background:var(--panel);color:var(--muted);border:2px solid var(--line);
+    border-radius:999px;padding:9px 16px;transition:.16s;
+  }
+  .tab:hover{color:var(--ink);border-color:var(--a)}
+  .tab.active{background:var(--a);border-color:var(--a);color:#12100c}
+
+  .pane{display:none}
+  .pane.active{display:block;animation:fade .3s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .head{display:flex;align-items:center;gap:14px;margin:18px 0 12px}
+  .head .em{font-size:36px;line-height:1}
+  .head h2{font-family:"Futura","Avenir Next Condensed","Avenir Next",sans-serif;
+    margin:0;font-size:25px;color:var(--a)}
+  .rng{font-size:11.5px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+
+  /* ---- LECTURA: negrita, tamano 14 ---- */
+  .text{
+    background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--a);
+    border-radius:16px;padding:22px 24px;box-shadow:0 10px 24px rgba(0,0,0,.35);
+  }
+  .text p{font-weight:700;font-size:14px;line-height:1.85;margin:0 0 14px}
+  .text p:last-child{margin-bottom:0}
+
+  .qs{margin-top:18px;display:grid;gap:12px}
+  .q{
+    background:var(--panel2);border:1px solid var(--line);border-radius:14px;
+    padding:14px 16px;transition:.16s;
+  }
+  .q .stem{font-size:13.5px;font-weight:bold;margin-bottom:9px;line-height:1.5}
+  .qn{display:inline-block;background:var(--a);color:#12100c;font-size:11px;font-weight:bold;
+    border-radius:7px;padding:1px 7px;margin-right:8px;vertical-align:1px}
+  .q select{
+    width:100%;font-family:inherit;font-size:13px;font-weight:bold;color:var(--ink);
+    background:#1d1710;border:2px solid var(--line);border-radius:10px;
+    padding:9px 34px 9px 12px;cursor:pointer;
+    -webkit-appearance:none;-moz-appearance:none;appearance:none;
+    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='13'%20height='13'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23f2b705'%20stroke-width='3'%3E%3Cpath%20d='M6%209l6%206%206-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 12px center;
+    transition:.16s;outline:none;
+  }
+  .q select:hover{border-color:var(--a)}
+  .q select:focus{box-shadow:0 0 0 3px rgba(242,183,5,.28)}
+  .q select:disabled{opacity:.8;cursor:default}
+  .q.correct{border-color:var(--ok)}
+  .q.correct select{background:var(--ok-bg);border-color:var(--ok);color:#9ff0c4}
+  .q.wrong{border-color:var(--bad)}
+  .q.wrong select{background:var(--bad-bg);border-color:var(--bad);color:#ffb3b9}
+  .mark{font-weight:bold;font-size:13px;margin-left:2px}
+  .q.correct .mark{color:var(--ok)}
+  .q.wrong .mark{color:var(--bad)}
+  .q.example{opacity:.85;border-style:dashed}
+  .tag{display:inline-block;background:var(--a);color:#12100c;font-size:10px;font-weight:bold;
+    border-radius:6px;padding:1px 7px;margin-top:8px}
+
+  .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;align-items:center}
+  button.check,button.reset{font-family:inherit;font-weight:bold;font-size:15px;cursor:pointer;
+    border:none;border-radius:14px;padding:12px 24px;transition:.15s}
+  .check{background:var(--a);color:#12100c;box-shadow:0 8px 18px rgba(0,0,0,.4)}
+  .check:hover{transform:translateY(-2px)}
+  .reset{background:transparent;color:var(--ink);border:2px solid var(--line)}
+  .reset:hover{border-color:var(--a)}
+  .score{margin-left:auto;font-weight:bold;font-size:15px;color:var(--a);
+    background:var(--panel);border:2px solid var(--a);border-radius:14px;padding:10px 18px;
+    opacity:0;transform:scale(.9);transition:.25s}
+  .score.show{opacity:1;transform:scale(1)}
+
+  .nav{text-align:center;margin-top:28px}
+  .nav a{color:var(--gold);font-weight:bold;text-decoration:none;font-size:13px;
+    border:2px solid var(--line);border-radius:12px;padding:8px 16px;display:inline-block}
+  .nav a:hover{border-color:var(--gold)}
+  footer{text-align:center;margin-top:14px;font-size:11px;color:var(--muted);letter-spacing:1px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <p>Teacherkat &middot; IESA2026</p>
+    <h1>Comprension Avanzada</h1>
+    <small>3 lecturas &middot; main idea &middot; inference &middot; vocabulary</small>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-p="letters" style="--a:#d97706">✉ Writing Letters</button>
+    <button class="tab" data-p="smith" style="--a:#2563eb">⚽ Footballer</button>
+    <button class="tab" data-p="gap" style="--a:#059669">🧳 Gap Year</button>
+  </div>
+
+  <section class="pane active" id="letters" style="--a:#d97706">
+    <div class="head"><span class="em">✉</span><div><h2>Benefits of Writing Letters</h2><span class="rng">Preguntas 24 - 30</span></div></div>
+    <div class="text">
+        <p>Using letters is not as easy and fast as using texts, emails, and video calls, but they show others that you actually worry about them. Letters take time to be written, and you have to get an envelope, find a stamp, and take them to the post office. That's why people feel special and loved when they receive letters, especially when they're away from loved ones living across the country or on the other side of the world.</p>
+        <p>Letter writing is also a way of processing difficult events. Sherry Amatenstein, author of books about writing as an act that repairs, says it's helpful to use letter writing to share good and bad emotions. Different from digital chats that disappear easily, letters save the history of our relations, and they become more important in an era of digital communication.</p>
+        <p>Finding a letter in the mail, sitting on the sofa, and reading something written by the hand of a loved one is amazing. We can take as much time as we want. We don't need to do many things with various windows open on our laptops; we can concentrate on this one personal thing, this letter in our hands. When we can't see family members or hold a friend's hand, we try to find ways to enjoy their presence. Writing a letter is building something tangible and pleasant, too.</p>
+    </div>
+    <div class="qs">
+      <div class="q" data-answer="C"><div class="stem"><span class="qn">24</span>To send a letter you need to</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. buy special envelopes.</option><option value="B">B. use expensive stamps.</option><option value="C">C. go to the post office.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="A"><div class="stem"><span class="qn">25</span>A letter can help people</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. show their love to others.</option><option value="B">B. get together again.</option><option value="C">C. explore the world.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="C"><div class="stem"><span class="qn">26</span>Amatenstein says that letters</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. fix bad writing.</option><option value="B">B. become part of books.</option><option value="C">C. communicate feelings.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="A"><div class="stem"><span class="qn">27</span>Letters are different from chats because we can</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. keep them longer.</option><option value="B">B. save a digital copy.</option><option value="C">C. write them immediately.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="B"><div class="stem"><span class="qn">28</span>Getting a letter can make you feel</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. interesting.</option><option value="B">B. wonderful.</option><option value="C">C. comfortable.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="A"><div class="stem"><span class="qn">29</span>Reading letters can be relaxing because you</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. don't need to hurry.</option><option value="B">B. don't need your hands.</option><option value="C">C. don't need to chat.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="C"><div class="stem"><span class="qn">30</span>Letters are a way to be</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. good at writing.</option><option value="B">B. careful with others.</option><option value="C">C. close to loved ones.</option></select><span class="mark"></span></div>
+    </div>
+    <div class="actions">
+      <button class="check" onclick="check('letters')">&#10003; Revisar respuestas</button>
+      <button class="reset" onclick="reset('letters')">&#8634; Reiniciar</button>
+      <div class="score"></div>
+    </div>
+  </section>
+
+  <section class="pane" id="smith" style="--a:#2563eb">
+    <div class="head"><span class="em">⚽</span><div><h2>A Fresh Beginning — William Smith</h2><span class="rng">Preguntas 31 - 35</span></div></div>
+    <div class="text">
+        <p>William Smith played football for Chelsea FC during the first half of the season, but he discovered a fresh beginning after joining Borussia FC in January. “They trusted me, and I trusted them. I think that's why it ended up so well,” Smith explains.</p>
+        <p>“My original plan was to remain at Chelsea, but the daily stress there sometimes makes it challenging for a manager to let everyone play &mdash; especially young bright talents. Managers must make hard decisions for the team's benefit. It might not always seem fair, but perhaps it's the best choice for the club and the other players,” Smith says. “I thought I was ready to compete for top clubs, but I wasn't getting a lot of opportunities. That's when I realized it was time for a change and accepted a good offer from another strong team.”</p>
+        <p>“It's a real pity I couldn't play for Chelsea, but you always need to be prepared. When Borussia called me to play for them on loan and Chelsea agreed, I was ready. Germany has a very important league with magnificent teams, Borussia among them”, says the young footballer. “I said yes and I'm now in Germany. Definitely, it was the right decision to come here.”</p>
+        <p>Smith has grabbed this golden opportunity. He's performing well on his new team and has already gotten a chance to play in several matches. He's quick on his feet and has helped his team score goals on two occasions, including the winning goal during a recent game! “I can't imagine playing for another team in the future, I love Borussia and I want to keep scoring goals in Germany.”</p>
+    </div>
+    <div class="qs">
+      <div class="q" data-answer="C"><div class="stem"><span class="qn">31</span>What is the journalist mainly telling the reader in this article about William Smith?</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. He feels uncomfortable in the German football league.</option><option value="B">B. His unexpected arrival at Borussia FC made him think about football managing.</option><option value="C">C. He expects to have a brighter future as a footballer in Germany.</option><option value="D">D. He hopes to return to Chelsea FC as soon as possible.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="A"><div class="stem"><span class="qn">32</span>According to paragraph 2, what was William Smith's opinion about his professional career?</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. It was wiser to take the chance to play for another club.</option><option value="B">B. The time to give up playing football and move ahead had arrived.</option><option value="C">C. He was suffering as his team partners performed better than him.</option><option value="D">D. The opportunities he had to play were reduced by a nasty manager.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="D"><div class="stem"><span class="qn">33</span>In paragraph 3, the underlined expression “it's a real pity” means Smith</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. regretted he was not talented enough to play football.</option><option value="B">B. felt unwell and depressed due to the possible football team change.</option><option value="C">C. got terrified by the idea of departing to a different country.</option><option value="D">D. was unhappy as he wished to play, but he wasn't allowed to.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="B"><div class="stem"><span class="qn">34</span>What of the following best describes Smith's opinion about playing for Borussia?</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. He is scoring goals to convince the coach he deserves to play.</option><option value="B">B. He is cheerful and delighted to be playing for the German team.</option><option value="C">C. He worries that time is passing too quickly to play in more games.</option><option value="D">D. He is excited to lead his team in getting two more positive results.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="B"><div class="stem"><span class="qn">35</span>The best title for a book about Smith's experience as a football player would be:</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. Never stop fighting: the successful story of an awful professional football player</option><option value="B">B. Keep working and wait for your moment to come: a footballer advises you about expecting the best</option><option value="C">C. You need to recognize when to give up: a footballer shows how challenging it is to work in a team</option><option value="D">D. How to choose your favorite football club: tips from an experienced football player</option></select><span class="mark"></span></div>
+    </div>
+    <div class="actions">
+      <button class="check" onclick="check('smith')">&#10003; Revisar respuestas</button>
+      <button class="reset" onclick="reset('smith')">&#8634; Reiniciar</button>
+      <div class="score"></div>
+    </div>
+  </section>
+
+  <section class="pane" id="gap" style="--a:#059669">
+    <div class="head"><span class="em">🧳</span><div><h2>Taking a Gap Year</h2><span class="rng">Preguntas 46 - 50</span></div></div>
+    <div class="text">
+        <p>It can be stressful to find your place in this world. So many choices and decisions to make! Sometimes the best option is to hit the pause button and escape your routine. A gap year is the best way to do this. A gap year is a period of time when people take a break from their work or studies, before or in between high school or college. It can involve experiences that will change your future.</p>
+        <p>First, you can study a foreign language in the country and culture where it is spoken. If you travel abroad, you can regularly put your language skills to use by communicating with local people. Whether talking to a taxi driver, chatting with your neighbor, or making new friends, you will improve your pronunciation and vocabulary. Being bilingual will increase your chances of finding a job, earning a better salary, and even having better brain health.</p>
+        <p>Second, you can rest and explore new paths. If you feel bored and tired of your routine or you have doubts about your career, you can spend a gap year finding something that inspires you and gives you energy. Explore new hobbies and interests to make decisions about your life and your professional future. Remember that you will probably need the financial support of your family or partner.</p>
+        <p>Third, you can improve your CV. Gap years frequently involve multiple activities; besides hobbies you can also develop valuable skills. For instance, take classes, sign up for a short course, or do volunteer work in your neighborhood. This way, when the gap year is over you will feel confident to return to the job market.</p>
+    </div>
+    <div class="qs">
+      <div class="q" data-answer="A"><div class="stem"><span class="qn">46</span>What is the writer doing in this article?</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. providing arguments for taking a gap year when necessary.</option><option value="B">B. presenting her experience of taking a gap year abroad.</option><option value="C">C. offering an explanation about who shouldn't take a gap year.</option><option value="D">D. demanding people to take a gap year as a professional path.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="C"><div class="stem"><span class="qn">47</span>In paragraph 2, the writer mentions that a gap year can help you</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. achieve cultural skills while saving money and working abroad.</option><option value="B">B. develop communication skills and promote healthy friendships.</option><option value="C">C. increase future career opportunities by learning a foreign language.</option><option value="D">D. gain a suitable position in your industry on an international level.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="C"><div class="stem"><span class="qn">48</span>In paragraph 3, the writer mentions that, by taking a gap year, you will</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. discover new meaning in life and switch your profession.</option><option value="B">B. solve your financial issues and earn money from your hobbies.</option><option value="C">C. develop personally and give your future a brand-new shape.</option><option value="D">D. identify your life purpose and create a connection with your partner.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="D"><div class="stem"><span class="qn">49</span>What advice is given for taking a gap year when you plan on working afterwards?</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. Focus on developing a network in your neighborhood.</option><option value="B">B. Find the courage to search for better job opportunities.</option><option value="C">C. Do research and take a course on a hobby of your choice.</option><option value="D">D. Include useful activities to increase the skills on your CV.</option></select><span class="mark"></span></div>
+      <div class="q" data-answer="B"><div class="stem"><span class="qn">50</span>If the writer were giving a presentation on this topic, a suitable announcement would be:</div><select><option value="">&mdash; Seleccione una respuesta &mdash;</option><option value="A">A. Anxious about your professional future? Travel abroad and find the best destinations to develop cultural skills &mdash; Thursday, Conference room 5</option><option value="B">B. Looking forward to having some spare time? Take a career break and learn about the advantages of this opportunity &mdash; Wednesday, Conference room 3</option><option value="C">C. Unable to find a new job position? Learn about the importance of speaking foreign languages &mdash; Tuesday, Conference room 1</option><option value="D">D. Having doubts about your profession? Get financial support to switch your career path &mdash; Monday, Conference room 4</option></select><span class="mark"></span></div>
+    </div>
+    <div class="actions">
+      <button class="check" onclick="check('gap')">&#10003; Revisar respuestas</button>
+      <button class="reset" onclick="reset('gap')">&#8634; Reiniciar</button>
+      <div class="score"></div>
+    </div>
+  </section>
+
+  <div class="nav"><a href="index.html">&#8592; Volver al indice</a></div>
+  <footer>COMPATIBLE CON SAFARI (APPLE) &middot; ICFES TRAINING</footer>
+</div>
+
+<script>
+  /* Pestanas */
+  document.querySelectorAll('.tab').forEach(function(t){
+    t.addEventListener('click', function(){
+      document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active')});
+      document.querySelectorAll('.pane').forEach(function(x){x.classList.remove('active')});
+      t.classList.add('active');
+      document.getElementById(t.getAttribute('data-p')).classList.add('active');
+      try{ try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(e){ window.scrollTo(0,0); } }catch(e){ window.scrollTo(0,0); }
+    });
+  });
+
+  function items(id){
+    return Array.prototype.slice.call(
+      document.querySelectorAll('#'+id+' .q[data-answer]'));
+  }
+  function clearMarks(id){
+    items(id).forEach(function(q){
+      q.classList.remove('correct','wrong');
+      q.querySelector('.mark').textContent='';
+    });
+  }
+  function check(id){
+    clearMarks(id);
+    var qs=items(id), right=0;
+    qs.forEach(function(q){
+      var sel=q.querySelector('select'), ans=q.getAttribute('data-answer');
+      var mk=q.querySelector('.mark');
+      if(sel.value===ans){ q.classList.add('correct'); mk.textContent='\u2714 Correcto'; right++; }
+      else { q.classList.add('wrong');
+             mk.textContent = sel.value==='' ? '\u2022 Sin responder' : '\u2718 Incorrecto'; }
+    });
+    var s=document.querySelector('#'+id+' .score');
+    s.textContent=(right===qs.length?'\uD83C\uDF89 \u00A1Perfecto! ':'Puntaje: ')+right+' / '+qs.length;
+    s.classList.add('show');
+  }
+  function reset(id){
+    clearMarks(id);
+    items(id).forEach(function(q){ q.querySelector('select').value=''; });
+    document.querySelector('#'+id+' .score').classList.remove('show');
+  }
+  document.querySelectorAll('.q[data-answer] select').forEach(function(sel){
+    sel.addEventListener('change', function(){
+      var q=sel.closest('.q');
+      q.classList.remove('correct','wrong');
+      q.querySelector('.mark').textContent='';
+    });
+  });
+</script>
+<!--TK-CHALLENGE-->
+<style>
+  #tkBar{position:fixed;left:0;right:0;bottom:0;z-index:9999;display:none;
+    font-family:"Avenir Next","Segoe UI",Verdana,sans-serif;
+    background:linear-gradient(120deg,#1d1710,#3a2c18);color:#f6efe2;
+    border-top:3px solid #f2b705;box-shadow:0 -8px 26px rgba(0,0,0,.45);
+    padding:12px 18px;align-items:center;gap:14px;flex-wrap:wrap}
+  #tkBar.on{display:-webkit-box;display:-webkit-flex;display:flex}
+  #tkBar .tkTag{background:#f2b705;color:#241a06;font-weight:bold;font-size:11px;
+    letter-spacing:2px;border-radius:8px;padding:4px 10px;text-transform:uppercase}
+  #tkBar .tkTitle{font-weight:bold;font-size:14px}
+  #tkBar .tkPts{color:#f2b705;font-weight:bold;font-size:15px}
+  #tkBar .tkSpacer{-webkit-flex:1;flex:1}
+  #tkBar a.tkBtn,#tkBar button{font-family:inherit;font-weight:bold;font-size:14px;
+    cursor:pointer;border:none;border-radius:12px;padding:11px 20px;background:#f2b705;
+    color:#241a06;text-decoration:none;display:inline-block;
+    -webkit-appearance:none;-moz-appearance:none;appearance:none}
+  #tkBar .tkRes{font-weight:bold;font-size:14px;border-radius:12px;padding:9px 16px;
+    border:2px solid #6b5a3c;display:none}
+  #tkBar .tkRes.win{background:#173d2c;border-color:#2fbf71;color:#9ff0c4;display:inline-block}
+  #tkBar .tkRes.lose{background:#42191f;border-color:#f0616d;color:#ffb3b9;display:inline-block}
+  body.tkPad{padding-bottom:118px !important}
+</style>
+<div id="tkBar">
+  <span class="tkTag">Reto</span>
+  <span class="tkTitle" id="tkName"></span>
+  <span class="tkPts" id="tkPts"></span>
+  <span class="tkSpacer"></span>
+  <span class="tkRes" id="tkRes"></span>
+  <a class="tkBtn" id="tkGo" href="#">Finalizar y reclamar</a>
+</div>
+<script>
+(function(){
+  function qp(k){
+    var m = new RegExp('[?&]' + k + '=([^&]*)').exec(window.location.search);
+    return m ? decodeURIComponent(m[1].replace(/\+/g,' ')) : null;
+  }
+  if(qp('g') !== '1') return;
+
+  var pts  = parseInt(qp('pts')  || '100', 10);
+  var bet  = parseInt(qp('bet')  || '0',   10);
+  var sc   = parseInt(qp('s')    || '0',   10);
+  var goal = parseInt(qp('goal') || '70',  10);
+  var done = qp('d') || '';
+  var cell = qp('cell') || '';
+  var name = qp('name') || document.title;
+
+  function boardURL(s, d){
+    return 'index.html?s=' + s + (d ? '&d=' + encodeURIComponent(d) : '');
+  }
+
+  /* El enlace "Volver al indice" debe conservar el puntaje */
+  var links = document.getElementsByTagName('a');
+  for(var i = 0; i < links.length; i++){
+    var h = links[i].getAttribute('href') || '';
+    if(h.indexOf('index.html') === 0 || h.indexOf('indice_lista.html') === 0){
+      links[i].setAttribute('href', boardURL(sc, done));
+      links[i].innerHTML = '&#8592; Volver al tablero (sin reclamar)';
+    }
+  }
+
+  document.getElementById('tkName').innerHTML = name;
+  document.getElementById('tkPts').innerHTML  = pts + ' pts &nbsp;(meta ' + goal + '%)';
+  var bar = document.getElementById('tkBar');
+  bar.className = 'on';
+  document.body.className += ' tkPad';
+
+  function evaluate(){
+    var qs = document.querySelectorAll('[data-answer]');
+    var ok = 0, tot = 0;
+    for(var i = 0; i < qs.length; i++){
+      var s = qs[i].querySelector('select');
+      if(!s || s.disabled) continue;
+      tot++;
+      if(s.value === qs[i].getAttribute('data-answer')) ok++;
+    }
+    return {ok:ok, tot:tot, pct: tot ? Math.round(ok * 100 / tot) : 0};
+  }
+
+  document.getElementById('tkGo').onclick = function(e){
+    if(e && e.preventDefault) e.preventDefault();
+    var r = evaluate();
+    var win = r.pct >= goal;
+
+    var res = document.getElementById('tkRes');
+    res.className = 'tkRes ' + (win ? 'win' : 'lose');
+    res.innerHTML = (win ? '&#10004; \u00A1LOGRADO! ' : '&#10008; No alcanzo la meta. ')
+                    + r.ok + '/' + r.tot + ' (' + r.pct + '%)';
+
+    var ns = win ? sc + pts : Math.max(0, sc - bet);
+    var nd = done + (done ? '.' : '') + cell + (win ? 'W' : 'L');
+
+    var go = document.getElementById('tkGo');
+    go.innerHTML = (win ? '&#127942; +' + pts + ' pts &nbsp;' : '') + 'Volver al tablero &#8594;';
+    go.setAttribute('href', boardURL(ns, nd));
+    go.onclick = null;
+    return false;
+  };
+})();
+</script>
+
+</body>
+</html>
